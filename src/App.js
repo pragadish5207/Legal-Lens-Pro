@@ -29,6 +29,8 @@ import ReportDisplay from './components/ReportDisplay';
 
 // --- NEW HOOKS (The Brains) ---
 import { useContractScanner } from './hooks/useContractScanner';
+import { parseClauses } from './utils/clauseParser';
+import { exportReportToPdf } from './utils/pdfExport';
 import { useSidebarData } from './hooks/useSidebarData';
 
 function App() {
@@ -64,12 +66,12 @@ function App() {
   );
   // --- 3. UTILITY HANDLERS ---
   const handleDownload = () => {
-    const element = document.createElement("a");
-    const file = new Blob([analysis], {type: 'text/plain'});
-    element.href = URL.createObjectURL(file);
-    element.download = "legal-lens-report.txt";
-    document.body.appendChild(element);
-    element.click();
+    exportReportToPdf({
+      analysis,
+      riskScore,
+      modelError,
+      clauses: modelError || riskScore === null ? [] : parseClauses(analysis),
+    });
   };
 
   const handleCopy = () => {

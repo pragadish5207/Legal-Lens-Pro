@@ -1,5 +1,7 @@
 import React from 'react';
 import RiskGauge from './RiskGauge';
+import ClauseCards from './ClauseCards';
+import { parseClauses } from '../utils/clauseParser';
 import { themes } from '../constants';
 
 const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
@@ -62,28 +64,34 @@ const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, re
       <h3 className="result-title">📋 DIAGNOSTIC REPORT:</h3>
       
       <div style={{ textAlign: "left", color: cyberMode ? "#fff" : "#000" }}>
-        {modelError || riskScore === null ? (
-          <div>
-            <div style={{
-              color: "#ff4444",
-              fontWeight: "bold",
-              padding: "15px",
-              marginBottom: "15px",
-              borderRadius: "8px",
-              border: "1px solid #ff4444",
-              backgroundColor: "rgba(255, 68, 68, 0.1)"
-            }}>
-              ❌ SCAN FAILED / INCONCLUSIVE: {modelError || "Unable to determine risk score."}
+        {(() => {
+          const clauses = parseClauses(analysis);
+          if (modelError || riskScore === null || clauses.length === 0) {
+            return (
+              <div>
+                <div style={{
+                  color: "#ff4444",
+                  fontWeight: "bold",
+                  padding: "15px",
+                  marginBottom: "15px",
+                  borderRadius: "8px",
+                  border: "1px solid #ff4444",
+                  backgroundColor: "rgba(255, 68, 68, 0.1)"
+                }}>
+                  ❌ SCAN FAILED / INCONCLUSIVE: {modelError || "No clauses could be parsed from the analysis."}
+                </div>
+                {analysis && !analysis.startsWith("❌ SYSTEM FAILURE:") && formatAnalysis(analysis)}
+              </div>
+            );
+          }
+
+          return (
+            <div>
+              <ClauseCards clauses={clauses} cyberMode={cyberMode} />
+              {formatAnalysis(analysis)}
             </div>
-            {analysis && !analysis.startsWith("❌ SYSTEM FAILURE:") && formatAnalysis(analysis)}
-          </div>
-        ) : riskScore > 0 ? (
-          formatAnalysis(analysis)
-        ) : (
-          <div style={{ color: "#28a745", fontWeight: "bold", textAlign: "center", padding: "20px" }}>
-            ✅ SYSTEM SCAN COMPLETE: No risks detected.
-          </div>
-        )}
+          );
+        })()}
       </div>
       
       <div style={{marginTop: "25px", textAlign: "right", borderTop: "1px solid #444", paddingTop: "15px"}}>
@@ -91,7 +99,7 @@ const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, re
           📋 COPY TEXT
         </button>
         <button className="btn-download" onClick={handleDownload}>
-          💾 SAVE REPORT
+          📄 SAVE PDF REPORT
         </button>
       </div>
     </div>
