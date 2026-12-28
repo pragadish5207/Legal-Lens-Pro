@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import RiskGauge from './RiskGauge';
 import ClauseCards from './ClauseCards';
 import { parseClauses } from '../utils/clauseParser';
 import { themes } from '../constants';
 
 const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
-  
+  const [showSummary, setShowSummary] = useState(false);
+
   // 1. --- LOADING GUARD ---
   // This prevents the "Safe" message from showing while the AI is still thinking
   if (loading) {
@@ -23,15 +24,103 @@ const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, re
   // 2. --- EMPTY STATE ---
   if (!analysis) return null;
 
-  // 3. --- THEME-AWARE FORMATTER ---
+  // 3. --- HELPERS: DEDUPLICATION, SUMMARY & CLEAN HEADINGS ---
+  const stripDuplicateKeyRisks = (text) => {
+    return text.replace(
+      /(?:^|\n)\s*(?:#{1,6}\s*)?3\.\s*KEY RISKS IDENTIFIED[\s\S]*?(?=(?:\n\s*(?:#{1,6}\s*)?4\.\s*POTENTIAL MISSING SAFEGUARDS|\n\s*(?:#{1,6}\s*)?5\.\s*OVERALL ASSESSMENT|$))/i,
+      '\n'
+    );
+  };
+
+  const extractSectionLine = (text, sectionRegex, fallback) => {
+    const match = text.match(sectionRegex);
+    if (!match || !match[1]) return fallback;
+    const firstLine = match[1]
+      .split('\n')
+      .map((l) => l.replace(/^[-*#\s]+/, '').replace(/\*\*/g, '').trim())
+      .find((l) => l.length > 0);
+    return firstLine || fallback;
+  };
+
+  const renderSummaryView = (clauses) => {
+    let riskLabel = 'SAFE';
+    if (riskScore > 7) riskLabel = 'DANGER';
+    else if (riskScore > 3) riskLabel = 'MODERATE';
+
+    const oneLineWarning = extractSectionLine(
+      analysis,
+      /2\.\s*ONE-LINE WARNING[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?3\.|$)/i,
+      clauses[0]?.explanation || 'Review flagged clauses carefully before signing.'
+    );
+
+    const topIssues = [...clauses]
+      .sort((a, b) => (a.severity === 'high' ? -1 : b.severity === 'high' ? 1 : 0))
+      .slice(0, 3);
+
+    const nextStep = extractSectionLine(
+      analysis,
+      /6\.\s*USER ACTION SUGGESTION[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?7\.|$)/i,
+      'Negotiate or remove high-risk clauses before signing.'
+    );
+
+    return (
+      <div style={{
+        padding: '16px',
+        borderRadius: '10px',
+        backgroundColor: cyberMode ? 'rgba(255,255,255,0.05)' : '#f8f9fa',
+        border: cyberMode ? `1px solid ${themes.cyber.secondary}` : '1px solid #dee2e6',
+        lineHeight: '1.6',
+      }}>
+        <p style={{ margin: '0 0 8px 0', fontWeight: 'bold' }}>
+          🎯 Risk Level: {riskLabel} ({riskScore}/10)
+        </p>
+        <p style={{ margin: '0 0 8px 0' }}>
+          🚩 <strong>Warning:</strong> {oneLineWarning}
+        </p>
+        <div style={{ margin: '0 0 8px 0' }}>
+          <strong>⚠️ Top Issues:</strong>
+          <ul style={{ margin: '4px 0 0 18px', padding: 0 }}>
+            {topIssues.map((issue, idx) => (
+              <li key={idx} style={{ marginBottom: '2px' }}>
+                <strong>[{issue.severityLabel}]</strong> {issue.riskType}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p style={{ margin: 0 }}>
+          ✅ <strong>Next Step:</strong> {nextStep}
+        </p>
+      </div>
+    );
+  };
+
+  // 4. --- THEME-AWARE FORMATTER ---
   const formatAnalysis = (text) => {
     return text.split("\n").map((line, index) => {
-      const cleanLine = line.replace(/\*\*/g, "").replace(/\*/g, "");
+      const trimmed = line.trim();
+      if (!trimmed) return null;
+
+      const isMarkdownHeading = /^#{1,6}\s+/.test(trimmed);
+      const cleanLine = trimmed.replace(/^#{1,6}\s+/, "").replace(/\*\*/g, "").replace(/\*/g, "");
+
+      if (isMarkdownHeading || /^\d+\.\s+[A-Z\s]{3,}/.test(cleanLine)) {
+        return (
+          <h4 key={index} style={{
+            color: cyberMode ? themes.cyber.secondary : "#0f3c78",
+            fontWeight: "bold",
+            marginTop: "16px",
+            marginBottom: "6px",
+            fontSize: "15px",
+          }}>
+            {cleanLine}
+          </h4>
+        );
+      }
 
       if (cleanLine.match(/Red Flag/i) || cleanLine.match(/Risk/i)) {
         return (
           <p key={index} style={{ 
-            color: "#ff4444", fontWeight: "bold", marginTop: "15px",
+            color: "#ff4444", fontWeight: "bold", marginTop: "12px",
             textShadow: cyberMode ? "0 0 5px rgba(255, 0, 0, 0.5)" : "none"
           }}>
             {cleanLine}
@@ -61,7 +150,25 @@ const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, re
       {/* THE ONLY GAUGE: Uses the real score from the hook */}
       <RiskGauge score={riskScore} cyberMode={cyberMode} />
       
-      <h3 className="result-title">📋 DIAGNOSTIC REPORT:</h3>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px", gap: "10px", flexWrap: "wrap" }}>
+        <h3 className="result-title" style={{ margin: 0 }}>📋 DIAGNOSTIC REPORT:</h3>
+        <button
+          type="button"
+          onClick={() => setShowSummary((prev) => !prev)}
+          style={{
+            padding: "6px 12px",
+            borderRadius: "6px",
+            border: cyberMode ? `1px solid ${themes.cyber.secondary}` : "1px solid #ccc",
+            backgroundColor: showSummary ? (cyberMode ? themes.cyber.secondary : "#0056b3") : (cyberMode ? "#111" : "#f4f4f4"),
+            color: showSummary ? "#fff" : (cyberMode ? "#fff" : "#333"),
+            fontSize: "12px",
+            fontWeight: "bold",
+            cursor: "pointer",
+          }}
+        >
+          {showSummary ? "📄 Full Report" : "⚡ Summary"}
+        </button>
+      </div>
       
       <div style={{ textAlign: "left", color: cyberMode ? "#fff" : "#000" }}>
         {(() => {
@@ -85,10 +192,14 @@ const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, re
             );
           }
 
+          if (showSummary) {
+            return renderSummaryView(clauses);
+          }
+
           return (
             <div>
               <ClauseCards clauses={clauses} cyberMode={cyberMode} />
-              {formatAnalysis(analysis)}
+              {formatAnalysis(stripDuplicateKeyRisks(analysis))}
             </div>
           );
         })()}
