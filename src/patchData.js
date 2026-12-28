@@ -1,7 +1,7 @@
 export const PATCH_UPDATES = [
   {
     version: "NEXT",
-    date: "TBA / 2026",
+    date: "2-Month Cadence",
     status: "PLANNED",
     title: "Project Horizon: Future Roadmap",
     description: "Exploring advanced AI integrations and ecosystem synergy to transform legal literacy in India.",
@@ -13,9 +13,44 @@ export const PATCH_UPDATES = [
     ]
   },
   {
+    version: "v2.8",
+    date: "December 2026",
+    status: "CURRENT",
+    title: "Summary Toggle & Strict Contract Chat",
+    description: "Executive report summaries, cleaner formatting, and strict document-grounded Q&A.",
+    features: [
+      "Report Summary Toggle: Switch between a concise executive summary and the full diagnostic report.",
+      "Deduplicated Report & Clean Headings: Eliminates repeated clause text and raw markdown symbols.",
+      "Strict Document-Only Contract Chat: Grounded Q&A with off-topic refusal, Clear Chat, and real error states."
+    ]
+  },
+  {
+    version: "v2.7",
+    date: "November 2026",
+    status: "SHIPPED",
+    title: "Clause Cards & Branded PDF Export",
+    description: "Actionable clause-level risk cards and anti-cropping PDF reports.",
+    features: [
+      "Color-Coded Clause Cards: Red (High Risk), Amber (Caution), and Green (Safe/Standard) cards with Indian Contract Act / DPDP Act notes.",
+      "Copy Safer Clause: One-click copy of safer alternative wording for flagged clauses.",
+      "PDF Export with Watermark & Footer: Clean PDF reports with diagonal LEGAL-LENS PRO watermark and persistent footer."
+    ]
+  },
+  {
+    version: "v2.6",
+    date: "September 2026",
+    status: "SHIPPED",
+    title: "Scan Reliability & Error Transparency",
+    description: "Hardened API error propagation and Risk-O-Meter failure states.",
+    features: [
+      "Scan Error Handling: Forwards real Gemini API HTTP status codes and error messages.",
+      "No Silent Safe Fallbacks: Displays explicit Failed/Inconclusive states instead of defaulting to 0/10 Safe."
+    ]
+  },
+  {
     version: "v2.5",
     date: "July 2026",
-    status: "LATEST", // This keeps it highlighted as the current version
+    status: "LIVE",
     title: "The Dashboard Revolution",
     description: "A major UI overhaul and content expansion for a '360-degree' legal experience.",
     features: [
