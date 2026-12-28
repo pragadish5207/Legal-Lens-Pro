@@ -28,7 +28,7 @@ function About() {
         <h2 style={styles.subheading}>Core Innovations</h2>
         <div style={styles.featureGrid}>
           <div style={styles.featureItem}>
-            <h3 style={styles.featureTitle}>📊 Risk-O-Meter v2.5</h3>
+            <h3 style={styles.featureTitle}>📊 Risk-O-Meter v4.0</h3>
             <p style={styles.featureText}>
               Our proprietary diagnostic engine that scores contracts on a 0-10 scale, 
               instantly identifying predatory clauses and "Void for Uncertainty" risks.

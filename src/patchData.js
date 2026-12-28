@@ -1,6 +1,6 @@
 export const PATCH_UPDATES = [
   {
-    version: "NEXT",
+    version: "v4.5",
     date: "2-Month Cadence",
     status: "PLANNED",
     title: "Project Horizon: Future Roadmap",
@@ -13,7 +13,7 @@ export const PATCH_UPDATES = [
     ]
   },
   {
-    version: "v2.8",
+    version: "v4.0",
     date: "December 2026",
     status: "CURRENT",
     title: "Summary Toggle & Strict Contract Chat",
@@ -25,7 +25,7 @@ export const PATCH_UPDATES = [
     ]
   },
   {
-    version: "v2.7",
+    version: "v3.5",
     date: "November 2026",
     status: "SHIPPED",
     title: "Clause Cards & Branded PDF Export",
@@ -37,7 +37,7 @@ export const PATCH_UPDATES = [
     ]
   },
   {
-    version: "v2.6",
+    version: "v3.0",
     date: "September 2026",
     status: "SHIPPED",
     title: "Scan Reliability & Error Transparency",
