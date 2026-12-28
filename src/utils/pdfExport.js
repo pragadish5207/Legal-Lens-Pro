@@ -9,7 +9,7 @@ export const exportReportToPdf = ({ analysis, riskScore, modelError, clauses = [
   let y = 50;
 
   const ensureSpace = (needed = 20) => {
-    if (y + needed > pageHeight - margin) {
+    if (y + needed > pageHeight - margin - 30) {
       doc.addPage();
       y = margin;
     }
@@ -89,6 +89,43 @@ export const exportReportToPdf = ({ analysis, riskScore, modelError, clauses = [
     addWrappedText('Diagnostic Details:', { fontSize: 12, bold: true, color: [20, 20, 20], lineHeight: 16 });
     y += 4;
     addWrappedText(analysis, { fontSize: 10, color: [40, 40, 40], lineHeight: 14 });
+  }
+
+  const drawWatermark = () => {
+    doc.saveGraphicsState();
+    if (doc.GState) {
+      doc.setGState(new doc.GState({ opacity: 0.08 }));
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(22);
+    doc.setTextColor(150, 150, 150);
+    for (let wy = 80; wy < pageHeight; wy += 160) {
+      for (let wx = 40; wx < pageWidth; wx += 220) {
+        doc.text('LEGAL-LENS PRO', wx, wy, { angle: 35, align: 'center' });
+      }
+    }
+    doc.restoreGraphicsState();
+  };
+
+  const drawFooter = (pageNum, totalPages) => {
+    const footerY = pageHeight - 32;
+    doc.setDrawColor(200, 200, 200);
+    doc.setLineWidth(0.5);
+    doc.line(margin, footerY - 12, pageWidth - margin, footerY - 12);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(110, 110, 110);
+    doc.text('Educational purposes only — not legal advice.', margin, footerY);
+    doc.text('https://legal-lens-dun.vercel.app/', margin, footerY + 11);
+    doc.text(`Page ${pageNum} of ${totalPages}`, pageWidth - margin, footerY + 5, { align: 'right' });
+  };
+
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    drawWatermark();
+    drawFooter(i, totalPages);
   }
 
   doc.save('legal-lens-report.pdf');
