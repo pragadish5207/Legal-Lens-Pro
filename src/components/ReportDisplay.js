@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import RiskGauge from './RiskGauge';
 import ClauseCards from './ClauseCards';
-import ContractChat from './ContractChat';
 import { parseClauses } from '../utils/clauseParser';
 import { themes } from '../constants';
 
-const ReportDisplay = ({ analysis, manualText, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
+const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
   const [showSummary, setShowSummary] = useState(false);
 
   // 1. --- LOADING GUARD ---
@@ -206,14 +205,6 @@ const ReportDisplay = ({ analysis, manualText, riskScore, modelError, loading, c
         })()}
       </div>
       
-      <ContractChat
-        analysis={analysis}
-        manualText={manualText}
-        modelError={modelError}
-        riskScore={riskScore}
-        cyberMode={cyberMode}
-      />
-
       <div style={{marginTop: "25px", textAlign: "right", borderTop: "1px solid #444", paddingTop: "15px"}}>
         <button className="btn-download" onClick={handleCopy} style={{marginRight: "10px", backgroundColor: "#333"}}>
           📋 COPY TEXT

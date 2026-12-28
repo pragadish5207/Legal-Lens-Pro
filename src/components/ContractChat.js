@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { themes } from '../constants';
 
 const ContractChat = ({ analysis, manualText, modelError, riskScore, cyberMode }) => {
+  const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
@@ -13,6 +14,17 @@ const ContractChat = ({ analysis, manualText, modelError, riskScore, cyberMode }
     riskScore !== null &&
     !analysis.startsWith('❌ SYSTEM FAILURE:')
   );
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   const handleClearChat = () => {
     setMessages([]);
@@ -82,143 +94,208 @@ ${question}`;
     }
   };
 
-  return (
-    <div
-      style={{
-        marginTop: '24px',
-        padding: '16px',
-        borderRadius: '10px',
-        border: cyberMode ? `1px solid ${themes.cyber.secondary}` : '1px solid #d0d7de',
-        backgroundColor: cyberMode ? 'rgba(255,255,255,0.04)' : '#f8f9fa',
-        textAlign: 'left',
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '8px', flexWrap: 'wrap' }}>
-        <h4 style={{ margin: 0, color: cyberMode ? themes.cyber.secondary : '#0f3c78' }}>
-          💬 CONTEXTUAL CONTRACT CHAT
-        </h4>
-        {messages.length > 0 && (
-          <button
-            type="button"
-            onClick={handleClearChat}
-            style={{
-              padding: '4px 10px',
-              borderRadius: '6px',
-              border: '1px solid #666',
-              backgroundColor: cyberMode ? '#222' : '#fff',
-              color: cyberMode ? '#fff' : '#333',
-              fontSize: '12px',
-              cursor: 'pointer',
-            }}
-          >
-            🗑️ Clear Chat
-          </button>
-        )}
-      </div>
+  const accentColor = cyberMode ? themes.cyber.secondary : '#0f3c78';
 
-      {!hasValidScan ? (
-        <div style={{
-          padding: '12px',
-          borderRadius: '8px',
-          backgroundColor: cyberMode ? 'rgba(255,255,255,0.05)' : '#e9ecef',
-          color: cyberMode ? '#ccc' : '#555',
-          fontSize: '13px',
-        }}>
-          🔒 Scan a document or paste contract text first to enable Contextual Contract Chat.
-        </div>
-      ) : (
-        <>
-          <div style={{
-            maxHeight: '240px',
-            overflowY: 'auto',
-            marginBottom: '12px',
+  return (
+    <>
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-label="Contextual Contract Chat"
+          style={{
+            position: 'fixed',
+            bottom: '80px',
+            right: '20px',
+            width: 'min(380px, calc(100vw - 32px))',
+            maxHeight: '72vh',
             display: 'flex',
             flexDirection: 'column',
-            gap: '8px',
-          }}>
-            {messages.length === 0 && (
-              <p style={{ margin: 0, fontSize: '13px', opacity: 0.75 }}>
-                Ask a question strictly about the scanned contract (e.g., notice period, termination, fees).
-              </p>
-            )}
-            {messages.map((msg, idx) => (
-              <div
-                key={idx}
+            zIndex: 1000,
+            padding: '16px',
+            borderRadius: '14px',
+            border: cyberMode ? `1px solid ${themes.cyber.secondary}` : '1px solid #d0d7de',
+            backgroundColor: cyberMode ? '#0d0d12' : '#ffffff',
+            color: cyberMode ? '#fff' : '#222',
+            boxShadow: cyberMode
+              ? '0 8px 32px rgba(0, 255, 255, 0.25)'
+              : '0 12px 32px rgba(0, 0, 0, 0.2)',
+            textAlign: 'left',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '8px' }}>
+            <h4 style={{ margin: 0, fontSize: '14px', color: accentColor }}>
+              💬 CONTRACT CHAT
+            </h4>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              {messages.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearChat}
+                  style={{
+                    padding: '4px 8px',
+                    borderRadius: '6px',
+                    border: '1px solid #666',
+                    backgroundColor: cyberMode ? '#222' : '#f4f4f4',
+                    color: cyberMode ? '#fff' : '#333',
+                    fontSize: '11px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  🗑️ Clear
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="Close Contract Chat"
+                onClick={() => setIsOpen(false)}
                 style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
+                  padding: '4px 8px',
+                  borderRadius: '6px',
+                  border: '1px solid #666',
+                  backgroundColor: 'transparent',
+                  color: cyberMode ? '#fff' : '#333',
                   fontSize: '13px',
-                  lineHeight: '1.5',
-                  alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
-                  maxWidth: '90%',
-                  backgroundColor:
-                    msg.role === 'user'
-                      ? (cyberMode ? '#0056b3' : '#0f3c78')
-                      : msg.role === 'error'
-                      ? 'rgba(255, 68, 68, 0.15)'
-                      : (cyberMode ? '#222' : '#fff'),
-                  color:
-                    msg.role === 'user'
-                      ? '#fff'
-                      : msg.role === 'error'
-                      ? '#ff4444'
-                      : (cyberMode ? '#eee' : '#222'),
-                  border: msg.role === 'error' ? '1px solid #ff4444' : '1px solid rgba(128,128,128,0.2)',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
                 }}
               >
-                <strong>{msg.role === 'user' ? 'You: ' : msg.role === 'error' ? 'Error: ' : 'Legal-Lens: '}</strong>
-                {msg.text}
-              </div>
-            ))}
+                ✕
+              </button>
+            </div>
           </div>
 
-          {chatError && (
-            <div style={{ color: '#ff4444', fontSize: '12px', marginBottom: '8px' }}>
-              ⚠️ {chatError}
+          {!hasValidScan ? (
+            <div style={{
+              padding: '12px',
+              borderRadius: '8px',
+              backgroundColor: cyberMode ? 'rgba(255,255,255,0.06)' : '#f1f3f5',
+              color: cyberMode ? '#ccc' : '#555',
+              fontSize: '13px',
+            }}>
+              🔒 Scan a document or paste contract text first to enable Contextual Contract Chat.
             </div>
+          ) : (
+            <>
+              <div style={{
+                flex: 1,
+                minHeight: '140px',
+                maxHeight: '280px',
+                overflowY: 'auto',
+                marginBottom: '12px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+              }}>
+                {messages.length === 0 && (
+                  <p style={{ margin: 0, fontSize: '13px', opacity: 0.75 }}>
+                    Ask a question strictly about the scanned contract (e.g., notice period, termination, fees).
+                  </p>
+                )}
+                {messages.map((msg, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      fontSize: '13px',
+                      lineHeight: '1.5',
+                      alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
+                      maxWidth: '90%',
+                      backgroundColor:
+                        msg.role === 'user'
+                          ? (cyberMode ? '#0056b3' : '#0f3c78')
+                          : msg.role === 'error'
+                          ? 'rgba(255, 68, 68, 0.15)'
+                          : (cyberMode ? '#1c1c24' : '#f8f9fa'),
+                      color:
+                        msg.role === 'user'
+                          ? '#fff'
+                          : msg.role === 'error'
+                          ? '#ff4444'
+                          : (cyberMode ? '#eee' : '#222'),
+                      border: msg.role === 'error' ? '1px solid #ff4444' : '1px solid rgba(128,128,128,0.2)',
+                    }}
+                  >
+                    <strong>{msg.role === 'user' ? 'You: ' : msg.role === 'error' ? 'Error: ' : 'Legal-Lens: '}</strong>
+                    {msg.text}
+                  </div>
+                ))}
+              </div>
+
+              {chatError && (
+                <div style={{ color: '#ff4444', fontSize: '12px', marginBottom: '8px' }}>
+                  ⚠️ {chatError}
+                </div>
+              )}
+
+              <form onSubmit={handleSend} style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask about this contract..."
+                  disabled={chatLoading}
+                  style={{
+                    flex: 1,
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    border: '1px solid #555',
+                    backgroundColor: cyberMode ? '#111' : '#fff',
+                    color: cyberMode ? '#fff' : '#222',
+                    fontSize: '13px',
+                  }}
+                />
+                <button
+                  type="submit"
+                  disabled={chatLoading || !input.trim()}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: '6px',
+                    border: 'none',
+                    backgroundColor: accentColor,
+                    color: '#fff',
+                    fontSize: '13px',
+                    fontWeight: 'bold',
+                    cursor: chatLoading ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  {chatLoading ? '...' : 'Ask'}
+                </button>
+              </form>
+            </>
           )}
 
-          <form onSubmit={handleSend} style={{ display: 'flex', gap: '8px' }}>
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about this contract..."
-              disabled={chatLoading}
-              style={{
-                flex: 1,
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #555',
-                backgroundColor: cyberMode ? '#111' : '#fff',
-                color: cyberMode ? '#fff' : '#222',
-                fontSize: '13px',
-              }}
-            />
-            <button
-              type="submit"
-              disabled={chatLoading || !input.trim()}
-              style={{
-                padding: '8px 14px',
-                borderRadius: '6px',
-                border: 'none',
-                backgroundColor: '#0056b3',
-                color: '#fff',
-                fontSize: '13px',
-                fontWeight: 'bold',
-                cursor: chatLoading ? 'not-allowed' : 'pointer',
-              }}
-            >
-              {chatLoading ? '...' : 'Ask'}
-            </button>
-          </form>
-        </>
+          <p style={{ margin: '10px 0 0 0', fontSize: '11px', opacity: 0.7 }}>
+            ⚠️ Educational purposes only — not legal advice. Answers are strictly grounded in the scanned document.
+          </p>
+        </div>
       )}
 
-      <p style={{ margin: '10px 0 0 0', fontSize: '11px', opacity: 0.7 }}>
-        ⚠️ Educational purposes only — not legal advice. Answers are strictly grounded in the scanned document.
-      </p>
-    </div>
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-label={isOpen ? 'Close Contract Chat' : 'Open Contract Chat'}
+        style={{
+          position: 'fixed',
+          bottom: '20px',
+          right: '20px',
+          zIndex: 1000,
+          padding: '12px 18px',
+          borderRadius: '999px',
+          border: cyberMode ? `1px solid ${themes.cyber.secondary}` : 'none',
+          backgroundColor: accentColor,
+          color: '#fff',
+          fontSize: '14px',
+          fontWeight: 'bold',
+          cursor: 'pointer',
+          boxShadow: cyberMode
+            ? '0 0 18px rgba(0, 255, 255, 0.35)'
+            : '0 6px 20px rgba(0, 0, 0, 0.25)',
+        }}
+      >
+        {isOpen ? '✕ Close Chat' : '💬 Contract Chat'}
+      </button>
+    </>
   );
 };
 

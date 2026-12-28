@@ -29,6 +29,7 @@ import ReportDisplay from './components/ReportDisplay';
 
 // --- NEW HOOKS (The Brains) ---
 import { useContractScanner } from './hooks/useContractScanner';
+import ContractChat from './components/ContractChat';
 import { parseClauses } from './utils/clauseParser';
 import { exportReportToPdf } from './utils/pdfExport';
 import { useSidebarData } from './hooks/useSidebarData';
@@ -296,7 +297,6 @@ function App() {
     {/* --- RESULTS & REPORTS --- */}
     <ReportDisplay 
       analysis={analysis}
-      manualText={manualText}
       riskScore={riskScore}
       modelError={modelError}
       loading={loading}
@@ -372,7 +372,14 @@ function App() {
             AI Classroom Foundation Graduate | Generative AI Mastermind
           </p>
         </footer>
-      </div>
+        <ContractChat
+        analysis={analysis}
+        manualText={manualText}
+        modelError={modelError}
+        riskScore={riskScore}
+        cyberMode={cyberMode}
+      />
+    </div>
     </Router>
   );
 }
