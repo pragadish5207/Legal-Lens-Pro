@@ -296,6 +296,7 @@ function App() {
     {/* --- RESULTS & REPORTS --- */}
     <ReportDisplay 
       analysis={analysis}
+      manualText={manualText}
       riskScore={riskScore}
       modelError={modelError}
       loading={loading}
