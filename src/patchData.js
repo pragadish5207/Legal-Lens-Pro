@@ -15,7 +15,7 @@ export const PATCH_UPDATES = [
   {
     version: "v4.0",
     date: "December 2026",
-    status: "CURRENT",
+    status: "LATEST",
     title: "Summary Toggle & Strict Contract Chat",
     description: "Executive report summaries, cleaner formatting, and strict document-grounded Q&A.",
     features: [
