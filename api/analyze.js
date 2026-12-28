@@ -18,24 +18,33 @@ export default async function handler(req, res) {
     const listResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
     const listData = await listResponse.json();
 
-    if (!listData.models) {
-      throw new Error("Could not retrieve model list from Google.");
+    if (!listResponse.ok || !listData.models) {
+      return res.status(listResponse.ok ? 502 : listResponse.status).json({
+        error: listData.error?.message || "Could not retrieve model list from Google.",
+        details: listData.error
+      });
     }
 
-    // Filter out multimedia models (Veo, Lyria, Nano Banana) and keep text generators
+    // Filter out multimedia/audio/embedding models and keep text generators
     const textModels = listData.models.filter(m => {
       const name = m.name.toLowerCase();
       const description = m.description?.toLowerCase() || "";
       
       // Only keep models that support document/text analysis
-      const supportsText = m.supportedGenerationMethods.includes('generateContent');
+      const supportsText = m.supportedGenerationMethods?.includes('generateContent');
 
-      // Identify and remove multimedia models
+      // Identify and remove multimedia/audio-only/embedding models
       const isMultimedia = name.includes('veo') ||     // Video
                            name.includes('lyria') ||   // Music
                            name.includes('banana') ||  // Images
+                           name.includes('tts') ||     // Text-to-speech
+                           name.includes('audio') ||   // Audio-only
+                           name.includes('image') ||   // Image generation
+                           name.includes('embedding') ||
+                           name.includes('aqa') ||
                            description.includes('image generation') || 
-                           description.includes('video generation');
+                           description.includes('video generation') ||
+                           description.includes('text-to-speech');
 
       return supportsText && !isMultimedia;
     });
@@ -60,6 +69,13 @@ export default async function handler(req, res) {
     );
 
     const data = await response.json();
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: data.error?.message || 'Gemini API request failed',
+        details: data.error
+      });
+    }
 
     // 4. SEND THE RESULT BACK
     res.status(200).json(data);

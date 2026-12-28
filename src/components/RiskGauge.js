@@ -2,13 +2,15 @@ import React from 'react';
 import { themes } from '../constants'; // We import our themes from Step 1!
 
 const RiskGauge = ({ score, cyberMode }) => {
+  const isInvalidScore = score === null || score === undefined || Number.isNaN(score);
   // Logic to calculate the needle rotation
-  const rotation = (score * 18) - 90;
+  const rotation = isInvalidScore ? 0 : (score * 18) - 90;
   
   let message = "SAFE";
   let color = "#00ff00"; 
-  if (score > 3) { message = "MODERATE"; color = "#ffcc00"; } 
-  if (score > 7) { message = "DANGER"; color = "#ff0000"; }
+  if (isInvalidScore) { message = "FAILED / INCONCLUSIVE"; color = "#ff4444"; }
+  else if (score > 7) { message = "DANGER"; color = "#ff0000"; }
+  else if (score > 3) { message = "MODERATE"; color = "#ffcc00"; }
 
   return (
     <div style={{ 
@@ -52,7 +54,7 @@ const RiskGauge = ({ score, cyberMode }) => {
         marginTop: "15px", fontSize: "24px", fontWeight: "bold", 
         color: cyberMode ? themes.cyber.secondary : "#fff" 
       }}>
-        {score}/10
+        {isInvalidScore ? "N/A" : `${score}/10`}
       </p>
     </div>
   );

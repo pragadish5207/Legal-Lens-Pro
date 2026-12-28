@@ -295,6 +295,7 @@ function App() {
     <ReportDisplay 
       analysis={analysis}
       riskScore={riskScore}
+      modelError={modelError}
       loading={loading}
       cyberMode={cyberMode}
       resultsRef={resultsRef}

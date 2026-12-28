@@ -2,7 +2,7 @@ import React from 'react';
 import RiskGauge from './RiskGauge';
 import { themes } from '../constants';
 
-const ReportDisplay = ({ analysis, riskScore, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
+const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
   
   // 1. --- LOADING GUARD ---
   // This prevents the "Safe" message from showing while the AI is still thinking
@@ -62,13 +62,28 @@ const ReportDisplay = ({ analysis, riskScore, loading, cyberMode, resultsRef, ha
       <h3 className="result-title">📋 DIAGNOSTIC REPORT:</h3>
       
       <div style={{ textAlign: "left", color: cyberMode ? "#fff" : "#000" }}>
-        {/* Only show "Safe" if the score is actually 0 and not loading */}
-        {riskScore > 0 
-          ? formatAnalysis(analysis) 
-          : <div style={{ color: "#28a745", fontWeight: "bold", textAlign: "center", padding: "20px" }}>
-              ✅ SYSTEM SCAN COMPLETE: No risks detected.
+        {modelError || riskScore === null ? (
+          <div>
+            <div style={{
+              color: "#ff4444",
+              fontWeight: "bold",
+              padding: "15px",
+              marginBottom: "15px",
+              borderRadius: "8px",
+              border: "1px solid #ff4444",
+              backgroundColor: "rgba(255, 68, 68, 0.1)"
+            }}>
+              ❌ SCAN FAILED / INCONCLUSIVE: {modelError || "Unable to determine risk score."}
             </div>
-        }
+            {analysis && !analysis.startsWith("❌ SYSTEM FAILURE:") && formatAnalysis(analysis)}
+          </div>
+        ) : riskScore > 0 ? (
+          formatAnalysis(analysis)
+        ) : (
+          <div style={{ color: "#28a745", fontWeight: "bold", textAlign: "center", padding: "20px" }}>
+            ✅ SYSTEM SCAN COMPLETE: No risks detected.
+          </div>
+        )}
       </div>
       
       <div style={{marginTop: "25px", textAlign: "right", borderTop: "1px solid #444", paddingTop: "15px"}}>
