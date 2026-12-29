@@ -1,12 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { LOADING_MESSAGES } from '../constants';
+import { translateReportText } from '../utils/indicTranslator';
 
 export const useContractScanner = (language, indianLawMode, indicEngine = "Auto") => {
   // --- 1. STATE MANAGEMENT ---
   const [manualText, setManualText] = useState("");
   const [files, setFiles] = useState([]);
   const [previews, setPreviews] = useState([]);
+  const [rawAnalysis, setRawAnalysis] = useState("");
   const [analysis, setAnalysis] = useState("");
+  const [translationBadge, setTranslationBadge] = useState("English (Original)");
   const [riskScore, setRiskScore] = useState(null); 
   const [loading, setLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Scanning document...");
@@ -33,6 +36,31 @@ export const useContractScanner = (language, indianLawMode, indicEngine = "Auto"
       resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [analysis]);
+
+  // --- 3B. LIVE LANGUAGE / ENGINE TRANSLATION ---
+  useEffect(() => {
+    if (!rawAnalysis || loading) return;
+    let cancelled = false;
+
+    if (!language || language.toLowerCase() === "english") {
+      setAnalysis(rawAnalysis);
+      setTranslationBadge("English (Original)");
+      return;
+    }
+
+    setTranslationBadge("Translating...");
+    translateReportText({ text: rawAnalysis, targetLanguage: language, indicEngine })
+      .then(({ translatedText, translationBadge: badge }) => {
+        if (!cancelled) {
+          setAnalysis(translatedText);
+          setTranslationBadge(badge);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [language, indicEngine, rawAnalysis, loading]);
 
   // --- 4. HANDLER: FILE UPLOAD & PREVIEW ---
   const handleFileChange = (e) => {
@@ -255,11 +283,14 @@ ${manualText}${sarvamExtractedNote}
       // Clean the text: remove ONLY the [RISK_SCORE] tag. 
       // The AI's Disclaimer will now show up at the top of your UI report!
       const cleanedReport = resultText.replace(/\[RISK_SCORE:.*?\]/g, "").trim();
+      setRawAnalysis(cleanedReport);
       setAnalysis(cleanedReport);
       setApiStatus("online");
 
     } catch (error) {
       setRiskScore(null);
+      setRawAnalysis("");
+      setTranslationBadge("English (Original)");
       setApiStatus("error");
       setModelError(error.message || error.toString());
       setAnalysis("❌ SYSTEM FAILURE: Unable to process documents. " + (error.message || error.toString()));
@@ -275,6 +306,7 @@ ${manualText}${sarvamExtractedNote}
     handleFileChange,
     previews,
     analysis,
+    translationBadge,
     riskScore, 
     loading,
     loadingMessage,

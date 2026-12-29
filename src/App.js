@@ -57,7 +57,7 @@ function App() {
   
   const {
     manualText, setManualText, handleFileChange, previews,
-    analysis, riskScore, loading, loadingMessage, apiStatus, modelError,
+    analysis, translationBadge, riskScore, loading, loadingMessage, apiStatus, modelError,
     resultsRef, analyzeContract, handleClear
   } = useContractScanner(language, indianLawMode, indicEngine);
 
@@ -321,6 +321,7 @@ function App() {
     {/* --- RESULTS & REPORTS --- */}
     <ReportDisplay 
       analysis={analysis}
+      translationBadge={translationBadge}
       riskScore={riskScore}
       modelError={modelError}
       loading={loading}
