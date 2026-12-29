@@ -30,7 +30,6 @@ import { useContractScanner } from './hooks/useContractScanner';
 import ContractChat from './components/ContractChat';
 import LegalSidebarPanel from './components/LegalSidebarPanel';
 import PageTransition from './components/PageTransition';
-import ScrollAuditStage from './components/ScrollAuditStage';
 import { LEGAL_TIPS, CASE_STUDIES } from './data/legalResources';
 import { parseClauses } from './utils/clauseParser';
 import { exportReportToPdf } from './utils/pdfExport';
@@ -161,11 +160,9 @@ function App() {
                 </span>
               </h1>
 
-                <p style={{ color: cyberMode ? themes.cyber.accent : '#007bff', fontSize: '1rem', marginTop: '5px',marginBottom: '20px', textAlign: 'center', opacity: 0.9 }}>
+                <p style={{ color: cyberMode ? themes.cyber.accent : '#007bff', fontSize: '1rem', marginTop: '5px',marginBottom: '30px', textAlign: 'center', opacity: 0.9 }}>
   India's Advanced AI Contract Analyzer | Spot Red Flags Instantly | 50+ Languages & 750+ DLSA Integration
 </p>
-
-              <ScrollAuditStage cyberMode={cyberMode} />
 
               <div className="legal-lens-layout">
   {/* A. LEFT SIDEBAR: LEGAL TIPS */}
