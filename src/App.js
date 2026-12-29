@@ -29,6 +29,7 @@ import ReportDisplay from './components/ReportDisplay';
 import { useContractScanner } from './hooks/useContractScanner';
 import ContractChat from './components/ContractChat';
 import LegalSidebarPanel from './components/LegalSidebarPanel';
+import PageTransition from './components/PageTransition';
 import { LEGAL_TIPS, CASE_STUDIES } from './data/legalResources';
 import { parseClauses } from './utils/clauseParser';
 import { exportReportToPdf } from './utils/pdfExport';
@@ -116,15 +117,15 @@ function App() {
           <Link to="/updates" style={{ color: 'white', margin: '0 15px', textDecoration: 'none' }}>Updates</Link>
         </nav>
         <Routes>
-          <Route path="/faq" element={<FAQ />} />
-          <Route path="/updates" element={<Updates cyberMode={cyberMode} themes={themes} />} />
-          <Route path="/how-to-use" element={<><Helmet><title>How to Use - Legal-Lens Pro</title></Helmet><HowToUse /></>} />
-          <Route path="/about" element={<><Helmet><title>About - Legal-Lens Pro</title></Helmet><About /></>} />
-          <Route path="/contact" element={<><Helmet><title>Contact - Legal-Lens Pro</title></Helmet><Contact /></>} />
-          <Route path="/terms" element={<><Helmet><title>Terms - Legal-Lens Pro</title></Helmet><Terms /></>} />
+          <Route path="/faq" element={<PageTransition><FAQ /></PageTransition>} />
+          <Route path="/updates" element={<PageTransition><Updates cyberMode={cyberMode} themes={themes} /></PageTransition>} />
+          <Route path="/how-to-use" element={<PageTransition><Helmet><title>How to Use - Legal-Lens Pro</title></Helmet><HowToUse /></PageTransition>} />
+          <Route path="/about" element={<PageTransition><Helmet><title>About - Legal-Lens Pro</title></Helmet><About /></PageTransition>} />
+          <Route path="/contact" element={<PageTransition><Helmet><title>Contact - Legal-Lens Pro</title></Helmet><Contact /></PageTransition>} />
+          <Route path="/terms" element={<PageTransition><Helmet><title>Terms - Legal-Lens Pro</title></Helmet><Terms /></PageTransition>} />
           
           <Route path="/" element={
-            <>
+            <PageTransition>
               <Helmet>
                 <title>Legal-Lens Pro - AI Legal Companion India</title>
                 <meta name="description" content="Free AI Legal Assistant in India. Scan contracts for risks, decode legal jargon, and find 750+ District Legal Services Authorities (DLSA) instantly." />
@@ -284,7 +285,7 @@ function App() {
   {/* C. RIGHT SIDEBAR: CASE STUDIES */}
   <LegalSidebarPanel mode="cases" items={CASE_STUDIES} cyberMode={cyberMode} />
 </div>
-            </>
+            </PageTransition>
           } />
         </Routes>
 
