@@ -48,21 +48,47 @@ const ScrollAuditStage = ({ cyberMode }) => {
 
   useEffect(() => {
     if (reducedMotion) return undefined;
-    const handleScroll = () => {
-      const el = containerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
+    const el = containerRef.current;
+    if (!el) return undefined;
+
+    let isVisible = true;
+    let rafId = null;
+
+    const updateProgress = () => {
+      rafId = null;
+      if (!isVisible || !containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
       const vh = window.innerHeight || 800;
       const progress = Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height)));
+      containerRef.current.style.setProperty('--scroll-progress', progress.toFixed(4));
       const idx = Math.min(AUDIT_STAGES.length - 1, Math.floor(progress * AUDIT_STAGES.length));
       setActiveStage(idx);
-      const rx = (0.5 - progress) * 4;
-      const ry = (progress - 0.5) * 6;
+      const rx = (0.5 - progress) * 7;
+      const ry = (progress - 0.5) * 9;
       setTilt({ rx, ry });
     };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) onScroll();
+      },
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, [reducedMotion]);
 
   const accent = cyberMode ? themes.cyber.secondary : '#38bdf8';
@@ -72,6 +98,7 @@ const ScrollAuditStage = ({ cyberMode }) => {
       ref={containerRef}
       aria-label="Interactive Audit Pipeline Showcase"
       style={{
+        '--scroll-progress': 0,
         maxWidth: '1160px',
         margin: '0 auto 24px auto',
         padding: '0 16px',
@@ -97,8 +124,10 @@ const ScrollAuditStage = ({ cyberMode }) => {
       `}</style>
       <div
         style={{
+          position: 'relative',
+          overflow: 'hidden',
           borderRadius: '14px',
-          padding: '14px 16px',
+          padding: '16px',
           background: cyberMode
             ? 'linear-gradient(135deg, rgba(15, 16, 36, 0.92), rgba(30, 18, 56, 0.85))'
             : 'linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.85))',
@@ -106,10 +135,22 @@ const ScrollAuditStage = ({ cyberMode }) => {
           boxShadow: cyberMode ? themes.cyber.glow : '0 10px 28px rgba(0, 0, 0, 0.25)',
           transform: reducedMotion
             ? 'none'
-            : `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
-          transition: 'transform 180ms ease-out',
+            : `perspective(900px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
+          transition: 'transform 160ms ease-out',
         }}
       >
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            height: '3px',
+            width: 'calc(var(--scroll-progress, 0) * 100%)',
+            background: `linear-gradient(90deg, ${accent}, #a855f7)`,
+            transition: 'width 80ms linear',
+          }}
+        />
         <div className="scroll-audit-grid">
           {AUDIT_STAGES.map((stage, idx) => {
             const isActive = idx === activeStage;
