@@ -72,12 +72,29 @@ const ScrollAuditStage = ({ cyberMode }) => {
       ref={containerRef}
       aria-label="Interactive Audit Pipeline Showcase"
       style={{
-        maxWidth: '980px',
-        margin: '0 auto 22px auto',
+        maxWidth: '1160px',
+        margin: '0 auto 24px auto',
         padding: '0 16px',
         perspective: '900px',
       }}
     >
+      <style>{`
+        .scroll-audit-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 12px;
+        }
+        @media (max-width: 900px) {
+          .scroll-audit-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+        @media (max-width: 560px) {
+          .scroll-audit-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
       <div
         style={{
           borderRadius: '14px',
@@ -93,7 +110,7 @@ const ScrollAuditStage = ({ cyberMode }) => {
           transition: 'transform 180ms ease-out',
         }}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '10px' }}>
+        <div className="scroll-audit-grid">
           {AUDIT_STAGES.map((stage, idx) => {
             const isActive = idx === activeStage;
             return (
@@ -102,8 +119,11 @@ const ScrollAuditStage = ({ cyberMode }) => {
                 type="button"
                 onClick={() => setActiveStage(idx)}
                 style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
                   textAlign: 'left',
-                  padding: '10px 12px',
+                  padding: '14px 16px',
                   borderRadius: '10px',
                   cursor: 'pointer',
                   border: isActive ? `1.5px solid ${accent}` : '1px solid rgba(255,255,255,0.12)',
@@ -113,16 +133,16 @@ const ScrollAuditStage = ({ cyberMode }) => {
                   transition: 'all 200ms ease-out',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                  <span style={{ fontSize: '10.5px', fontWeight: 'bold', color: accent }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 'bold', color: accent }}>
                     STAGE {stage.step}
                   </span>
-                  <span style={{ fontSize: '11px', opacity: 0.9 }}>{stage.badge}</span>
+                  <span style={{ fontSize: '11.5px', opacity: 0.9 }}>{stage.badge}</span>
                 </div>
-                <div style={{ fontSize: '13px', fontWeight: 'bold', marginBottom: '2px' }}>
+                <div style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '4px', lineHeight: '1.3' }}>
                   {stage.title}
                 </div>
-                <div style={{ fontSize: '11px', color: '#94a3b8', lineHeight: '1.4' }}>
+                <div style={{ fontSize: '12px', color: '#94a3b8', lineHeight: '1.45' }}>
                   {stage.detail}
                 </div>
               </button>
