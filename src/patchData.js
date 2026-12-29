@@ -6,7 +6,7 @@ export const PATCH_UPDATES = [
     title: "Project Horizon: Future Roadmap",
     description: "Exploring advanced AI integrations and ecosystem synergy to transform legal literacy in India.",
     features: [
-      "Sarvam AI Integration: Implementing Indic-first intelligence for high-accuracy regional translation and processing of 'messy' data.",
+      "Sarvam AI Integration (Optional Beta): Server-side Indic translation & messy PDF routing with automatic Gemini fallback.",
       "Contextual Contract Chat: A specialized sandbox for real-time Q&A regarding your uploaded documents.",
       "Lens-Link Ecosystem Sync: Direct integration with Study-Lens Pro to learn the theory and rules behind complex legal terms.",
       "Continuous Optimization: Ongoing performance tuning and community-requested feature implementation."

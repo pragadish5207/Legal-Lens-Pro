@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { LOADING_MESSAGES } from '../constants';
 
-export const useContractScanner = (language, indianLawMode) => {
+export const useContractScanner = (language, indianLawMode, indicEngine = "Auto") => {
   // --- 1. STATE MANAGEMENT ---
   const [manualText, setManualText] = useState("");
   const [files, setFiles] = useState([]);
@@ -87,12 +87,34 @@ export const useContractScanner = (language, indianLawMode) => {
     }
 
     setLoading(true);
+    setApiStatus("scanning");
     setModelError("");
     setRiskScore(null);
     setAnalysis(`Analyzing ${files.length} document(s)... Please wait...`);
 
     try {
       const fileParts = await Promise.all(files.map(fileToGenerativePart));
+
+      let sarvamExtractedNote = "";
+      if (indicEngine === "Sarvam" && fileParts.length > 0 && fileParts[0]?.inlineData?.mimeType === "application/pdf") {
+        try {
+          const sarvamRes = await fetch("/api/sarvam", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "parse",
+              fileName: files[0]?.name || "document.pdf",
+              fileBase64: fileParts[0].inlineData.data,
+            }),
+          });
+          const sarvamData = await sarvamRes.json();
+          if (!sarvamData.fallback && sarvamData.extractedText) {
+            sarvamExtractedNote = `\n\n--- SARVAM DOC-AI EXTRACTED TEXT ---\n${sarvamData.extractedText}`;
+          }
+        } catch (e) {
+          // Graceful fallback to Gemini multimodal
+        }
+      }
 
       // --- LEGAL-LENS PRO: ELITE MULTIMODAL AUDITOR v4.0 (FINAL) ---
 
@@ -178,7 +200,7 @@ Scan the content below. If it is not a legal document, state "Error: Invalid Inp
 Language: ${language}
 
 --- BEGIN CONTENT TO ANALYZE ---
-${manualText}
+${manualText}${sarvamExtractedNote}
 --- END CONTENT TO ANALYZE ---`;
 
       const response = await fetch('/api/analyze', {
@@ -234,9 +256,11 @@ ${manualText}
       // The AI's Disclaimer will now show up at the top of your UI report!
       const cleanedReport = resultText.replace(/\[RISK_SCORE:.*?\]/g, "").trim();
       setAnalysis(cleanedReport);
+      setApiStatus("online");
 
     } catch (error) {
       setRiskScore(null);
+      setApiStatus("error");
       setModelError(error.message || error.toString());
       setAnalysis("❌ SYSTEM FAILURE: Unable to process documents. " + (error.message || error.toString()));
     }
