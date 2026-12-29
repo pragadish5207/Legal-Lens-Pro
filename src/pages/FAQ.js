@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet';
+import SeoHead from '../components/SeoHead';
 
 const FAQ = () => {
   // State to track which question is open
@@ -80,37 +80,33 @@ const FAQ = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Legal-Lens Pro | 35+ FAQ - Indian Contract Act, IT Act & AI Analysis</title>
-        <meta name="description" content="Deep dive into Section 29, Section 10, DPDP Act 2023, and Stamp Duty. Learn how Pragadishwar's AI-Lens protects you from legal scams." />
-        
-        <script type="application/ld+json">
-        {`
-          {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Is an agreement on plain paper valid in India?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Under Section 10 of the Indian Contract Act, it can be valid, but it is often inadmissible in court without proper stamp duty."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How does the AI Risk-O-Meter work?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "It uses Gemini 3 Flash to scan for predatory clauses and violations of the Indian Contract Act, providing a score from 0-10."
-                }
+      <SeoHead
+        title="FAQ | Legal-Lens Pro — Accuracy, Privacy & Legal Aid"
+        description="Deep dive into Indian Contract Act 1872, DPDP Act 2023 privacy, inconclusive scans, and free DLSA legal aid."
+        path="/faq"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Is an agreement on plain paper valid in India?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Under Section 10 of the Indian Contract Act, it can be valid, but it is often inadmissible in court without proper stamp duty."
               }
-            ]
-          }
-        `}
-        </script>
-      </Helmet>
+            },
+            {
+              "@type": "Question",
+              "name": "How does the AI Risk-O-Meter work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It uses Google Gemini to scan for predatory clauses and violations of the Indian Contract Act, providing a score from 0-10 or an explicit Failed/Inconclusive state if output is blocked."
+              }
+            }
+          ]
+        }}
+      />
       <div style={styles.container}>
         <h1 className="gradient-text" style={styles.heading}>Knowledge Base & FAQ</h1>
         <p style={styles.subheading}>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import SeoHead from '../components/SeoHead';
 import { PATCH_UPDATES } from '../patchData';
 
 const Updates = () => {
@@ -14,9 +14,11 @@ const Updates = () => {
 
   return (
     <div style={{ padding: '100px 20px', maxWidth: '900px', margin: '0 auto', minHeight: '100vh' }}>
-      <Helmet>
-        <title>Product Roadmap | Legal-Lens Pro AI Evolution</title>
-      </Helmet>
+      <SeoHead
+        title="Product Roadmap & Changelog | Legal-Lens Pro v4.0"
+        description="Explore Legal-Lens Pro's 2-month release cadence, v4.0 features, and Project Horizon roadmap."
+        path="/updates"
+      />
 
       {/* --- INJECTING PULSE ANIMATION --- */}
       <style>

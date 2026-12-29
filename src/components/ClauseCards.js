@@ -26,6 +26,7 @@ const SEVERITY_STYLES = {
 
 const ClauseCards = ({ clauses, cyberMode }) => {
   const [copiedIndex, setCopiedIndex] = useState(null);
+  const [compareIndex, setCompareIndex] = useState(null);
 
   if (!clauses || clauses.length === 0) return null;
 
@@ -43,6 +44,7 @@ const ClauseCards = ({ clauses, cyberMode }) => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {clauses.map((item, idx) => {
           const style = SEVERITY_STYLES[item.severity] || SEVERITY_STYLES.caution;
+          const isComparing = compareIndex === idx;
           return (
             <div
               key={idx}
@@ -70,23 +72,55 @@ const ClauseCards = ({ clauses, cyberMode }) => {
                 >
                   {style.label} — {item.riskType}
                 </span>
-                <button
-                  onClick={() => handleCopySafer(item.saferClause, idx)}
-                  style={{
-                    backgroundColor: copiedIndex === idx ? '#28a745' : '#222',
-                    color: '#fff',
-                    border: '1px solid #555',
-                    borderRadius: '6px',
-                    padding: '5px 10px',
-                    fontSize: '12px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {copiedIndex === idx ? '✅ Copied!' : '📋 Copy Safer Clause'}
-                </button>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {item.severity !== 'safe' && (
+                    <button
+                      type="button"
+                      onClick={() => setCompareIndex(isComparing ? null : idx)}
+                      style={{
+                        backgroundColor: isComparing ? '#0f3c78' : '#333',
+                        color: '#fff',
+                        border: '1px solid #555',
+                        borderRadius: '6px',
+                        padding: '5px 10px',
+                        fontSize: '12px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {isComparing ? '✕ Hide Diff' : '🔀 Compare Redline'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleCopySafer(item.saferClause, idx)}
+                    style={{
+                      backgroundColor: copiedIndex === idx ? '#28a745' : '#222',
+                      color: '#fff',
+                      border: '1px solid #555',
+                      borderRadius: '6px',
+                      padding: '5px 10px',
+                      fontSize: '12px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {copiedIndex === idx ? '✅ Copied!' : '📋 Copy Safer Clause'}
+                  </button>
+                </div>
               </div>
 
-              <blockquote
+              {isComparing ? (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '10px' }}>
+                  <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: 'rgba(255, 68, 68, 0.12)', border: '1px solid #ff4444' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#ff4444', marginBottom: '4px' }}>❌ ORIGINAL CLAUSE</div>
+                    <div style={{ fontSize: '13px', fontStyle: 'italic' }}>"{item.clause}"</div>
+                  </div>
+                  <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: 'rgba(40, 167, 69, 0.12)', border: '1px solid #28a745' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#28a745', marginBottom: '4px' }}>✅ SAFER ALTERNATIVE</div>
+                    <div style={{ fontSize: '13px' }}>{item.saferClause}</div>
+                  </div>
+                </div>
+              ) : (
+                <blockquote
                 style={{
                   margin: '0 0 10px 0',
                   padding: '8px 12px',
@@ -98,7 +132,8 @@ const ClauseCards = ({ clauses, cyberMode }) => {
                 }}
               >
                 "{item.clause}"
-              </blockquote>
+                </blockquote>
+              )}
 
               {item.explanation && (
                 <p style={{ margin: '0 0 6px 0', fontSize: '13px', opacity: 0.9 }}>

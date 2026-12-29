@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import RiskGauge from './RiskGauge';
 import ClauseCards from './ClauseCards';
+import MissingClauseChecklist from './MissingClauseChecklist';
 import { parseClauses } from '../utils/clauseParser';
 import { themes } from '../constants';
 
@@ -213,6 +214,7 @@ const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, re
           return (
             <div>
               <ClauseCards clauses={clauses} cyberMode={cyberMode} />
+              <MissingClauseChecklist analysis={analysis} cyberMode={cyberMode} />
               {formatAnalysis(stripDuplicateKeyRisks(analysis))}
             </div>
           );

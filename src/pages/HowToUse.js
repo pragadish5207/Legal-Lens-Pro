@@ -1,161 +1,64 @@
 import React from 'react';
+import SeoHead from '../components/SeoHead';
 
-function HowToUse() {
+const HowToUse = () => {
   return (
     <div style={styles.container}>
-      {/* --- HERO SECTION --- */}
-      <header style={styles.header}>
+      <SeoHead
+        title="How to Use | Legal-Lens Pro AI Contract Scanner"
+        description="Step-by-step guide to scanning contracts, enabling Indian Law Mode, redacting sensitive PII, and reading the Risk-O-Meter v4.0."
+        path="/how-to-use"
+      />
+      <div style={styles.card}>
         <h1 className="gradient-text" style={styles.heading}>Master the AI Legal Scan</h1>
-        <p style={styles.paragraph}>
-          Protecting yourself from unfair clauses is simple. Follow this 8-step 
-          guide to navigate the <strong>Legal-Lens Pro Dashboard</strong> and get 
-          professional-grade AI contract analysis.
+        <p style={styles.lead}>
+          Follow this step-by-step workflow to audit agreements safely, protect your privacy, and interpret your Risk-O-Meter diagnostic report.
         </p>
-      </header>
 
-      {/* --- STEP 1: DOCUMENT INPUT --- */}
-      <section style={styles.stepSection}>
-        <h2 style={styles.subheading}>01. Provide Your Document</h2>
-        <p style={styles.paragraph}>
-          Our <strong>Multimodal AI</strong> accepts multiple inputs simultaneously. 
-          You can paste raw text from WhatsApp or Email, upload <strong>OCR-ready images</strong> 
-          of paper contracts, or drop <strong>PDF files</strong> directly into the 
-          central scanner zone.
-        </p>
-      </section>
+        <section style={styles.section}>
+          <h2 style={styles.subheading}>01. Redact Sensitive Data Before Scanning</h2>
+          <p style={styles.paragraph}>
+            In alignment with <strong>DPDP Act 2023</strong> data-minimization principles, remove or mask Aadhaar numbers, PAN details, bank account numbers, and personal signatures before uploading a PDF, image, or pasted text.
+          </p>
+        </section>
 
-      {/* --- STEP 2: DASHBOARD INTERACTION (NEW!) --- */}
-      <section style={styles.stepSection}>
-        <h2 style={styles.subheading}>02. Engage with the Dashboard</h2>
-        <p style={styles.paragraph}>
-          Legal-Lens Pro is built for a <strong>360° Desktop Experience</strong>. While 
-          you prepare your scan, interact with the rotating sidebars:
-          <br /><br />
-          • <strong>Legal Tips (Left):</strong> Quick insights into Indian Law and digital rights.
-          <br />
-          • <strong>Case Studies (Right):</strong> Fascinating real-world legal events.
-          <br /><br />
-          <em>Note: Insights rotate every 20 seconds to keep you informed during the process.</em>
-        </p>
-      </section>
+        <section style={styles.section}>
+          <h2 style={styles.subheading}>02. Upload or Paste Your Agreement</h2>
+          <p style={styles.paragraph}>
+            Drop a contract PDF/image into the central scanner zone or paste clauses directly into the text box. Choose your preferred output language and toggle <strong>Indian Law Mode</strong> to benchmark clauses against the <em>Indian Contract Act, 1872</em>, <em>Consumer Protection Act, 2019</em>, and <em>IT Act, 2000</em>.
+          </p>
+        </section>
 
-      {/* --- STEP 3: MODES & LANGUAGES --- */}
-      <section style={styles.stepSection}>
-        <h2 style={styles.subheading}>03. Set Your Parameters</h2>
-        <p style={styles.paragraph}>
-          Before scanning, configure your search for maximum accuracy:
-          <br /><br />
-          • <strong>Indian Law Mode:</strong> Toggle this for analysis based specifically 
-          on the <strong>Indian Contract Act, 1872</strong>.
-          <br />
-          • <strong>Multilingual Support:</strong> Choose from <strong>50+ regional languages</strong> 
-          to receive your final report in your native tongue.
-        </p>
-      </section>
+        <section style={styles.section}>
+          <h2 style={styles.subheading}>03. Read the Risk-O-Meter &amp; Clause Cards</h2>
+          <ul style={styles.list}>
+            <li><strong>0–3 (SAFE):</strong> Standard terms with balanced protections.</li>
+            <li><strong>4–7 (MODERATE):</strong> Ambiguous or one-sided terms that warrant negotiation.</li>
+            <li><strong>8–10 (DANGER):</strong> Predatory clauses, hidden penalties, or potentially void terms.</li>
+            <li><strong>FAILED / INCONCLUSIVE (N/A):</strong> Shown whenever the AI response is blocked, truncated, or unparseable—Legal-Lens Pro never fakes a Safe score.</li>
+          </ul>
+        </section>
 
-      {/* --- STEP 4: THE AI DIAGNOSTIC --- */}
-      <section style={styles.stepSection}>
-        <h2 style={styles.subheading}>04. Run the AI Diagnostic</h2>
-        <p style={styles.paragraph}>
-          Once your file is ready, click <strong>"Scan Files."</strong> Our system uses 
-          <strong> Gemini 3 Flash</strong> to perform a deep-layer audit, 
-          cross-referencing your document against standard legal safety protocols in seconds.
-        </p>
-      </section>
-
-      {/* --- STEP 5: RISK-O-METER --- */}
-      <section style={styles.stepSection}>
-        <h2 style={styles.subheading}>05. Analyze the Risk-O-Meter</h2>
-        <p style={styles.paragraph}>
-          Review the generated <strong>Risk Score</strong>. Our gamified meter will 
-          visualize the danger level of the contract:
-          <br /><br />
-          • <strong style={{color: '#ff4444'}}>Red:</strong> Critical risks and unfair clauses.
-          <br />
-          • <strong style={{color: '#ffcc00'}}>Yellow:</strong> Ambiguous terms needing caution.
-          <br />
-          • <strong style={{color: '#00c851'}}>Green:</strong> Standard, low-risk legal terms.
-        </p>
-      </section>
-      {/* --- STEP 6: GOOGLE VERIFICATION (NEW!) --- */}
-      <section style={styles.stepSection}>
-        <h2 style={styles.subheading}>06. Fact-Check & Verify</h2>
-        <p style={styles.paragraph}>
-          Transparency is our priority. If you find a legal case study in our sidebar 
-          that sounds too strange to be true, use the <strong>"Verify on Google"</strong> 
-          button. The app will instantly generate a search query so you can read official 
-          news archives and verify the legal history yourself.
-        </p>
-      </section>
-
-      {/* --- STEP 7: CONNECT WITH DLSA --- */}
-      <section style={styles.stepSection}>
-        <h2 style={styles.subheading}>07. Locate Local Legal Aid</h2>
-        <p style={styles.paragraph}>
-          If critical risks are found, visit our <strong>Local Help Dashboard</strong>. 
-          By selecting your State and District, you can instantly locate the nearest 
-          <strong> District Legal Services Authority (DLSA)</strong>. We provide direct 
-          mapping to over <strong>750+ offices</strong> across India for free legal assistance.
-        </p>
-      </section>
-
-      {/* --- STEP 8: VIEW THE ROADMAP (NEW!) --- */}
-      <section style={styles.stepSection}>
-        <h2 style={styles.subheading}>08. Track Our Evolution</h2>
-        <p style={styles.paragraph}>
-          Legal-Lens Pro is a living product. Visit the <strong>Updates</strong> page 
-          to see our monthly journey—from our MVP launch in January to the major 
-          <strong> Pan-India Integration</strong> in March and the Dashboard 
-          Revolution in July.
-        </p>
-      </section>
+        <section style={styles.section}>
+          <h2 style={styles.subheading}>04. Compare Redlines, Checklist &amp; Export PDF</h2>
+          <p style={styles.paragraph}>
+            Use <strong>Compare Redline</strong> on flagged clause cards to view side-by-side safer alternatives, check the <strong>Indian Agreement Safeguard Checklist</strong> for missing protections, ask follow-up questions in the floating <strong>Contract Chat</strong>, and export a branded PDF brief via <strong>Save PDF Report</strong>.
+          </p>
+        </section>
+      </div>
     </div>
   );
-}
+};
 
-// --- STYLING ENGINE ---
 const styles = {
-  container: {
-    padding: "60px 20px",
-    color: "#e0e0e0",
-    maxWidth: "900px",
-    margin: "0 auto",
-    lineHeight: "1.8",
-    fontFamily: "'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-    backgroundColor: "transparent"
-  },
-  header: {
-    marginBottom: "60px",
-    textAlign: "center"
-  },
-  heading: {
-    fontSize: "3.5rem",
-    marginBottom: "20px",
-    fontWeight: "900",
-    letterSpacing: "-1px"
-  },
-  subheading: {
-    fontSize: "1.8rem",
-    marginBottom: "15px",
-    color: "#4da6ff",
-    borderLeft: "5px solid #4da6ff",
-    paddingLeft: "20px",
-    fontWeight: "700"
-  },
-  paragraph: {
-    fontSize: "1.1rem",
-    marginBottom: "10px",
-    color: "#bbb"
-  },
-  stepSection: {
-    marginBottom: "50px",
-    padding: "40px",
-    backgroundColor: "rgba(255, 255, 255, 0.03)",
-    borderRadius: "20px",
-    border: "1px solid rgba(255, 255, 255, 0.05)",
-    boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-    transition: "all 0.3s ease"
-  }
+  container: { padding: '40px 20px', maxWidth: '900px', margin: '0 auto', color: '#e2e8f0' },
+  card: { backgroundColor: 'rgba(15, 23, 42, 0.85)', borderRadius: '16px', padding: '32px', border: '1px solid #334155' },
+  heading: { fontSize: '2.2rem', marginBottom: '12px' },
+  lead: { fontSize: '1.05rem', color: '#94a3b8', marginBottom: '28px', lineHeight: '1.6' },
+  section: { marginBottom: '24px' },
+  subheading: { fontSize: '1.25rem', color: '#38bdf8', marginBottom: '8px' },
+  paragraph: { lineHeight: '1.7', color: '#cbd5e1' },
+  list: { lineHeight: '1.8', color: '#cbd5e1', paddingLeft: '20px' },
 };
 
 export default HowToUse;

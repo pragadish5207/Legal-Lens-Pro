@@ -1,13 +1,14 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import SeoHead from '../components/SeoHead';
 
 function Terms() {
   return (
     <div style={styles.container}>
-      <Helmet>
-        <title>Terms of Service | Legal-Lens Pro AI Safety Guidelines</title>
-        <meta name="description" content="Legal-Lens Pro Terms of Service. Understand our AI diagnostic limitations, privacy protocols under DPDP Act 2023, and user responsibility." />
-      </Helmet>
+      <SeoHead
+        title="Terms of Service | Legal-Lens Pro AI Safety Guidelines"
+        description="Legal-Lens Pro Terms of Service: educational disclaimer, non-lawyer notice, DPDP Act 2023 privacy, and limitation of liability."
+        path="/terms"
+      />
 
       {/* --- HEADER --- */}
       <section style={styles.section}>

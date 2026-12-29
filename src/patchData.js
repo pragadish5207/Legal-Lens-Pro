@@ -6,7 +6,8 @@ export const PATCH_UPDATES = [
     title: "Project Horizon: Future Roadmap",
     description: "Exploring advanced AI integrations and ecosystem synergy to transform legal literacy in India.",
     features: [
-      "Sarvam AI Integration: Implementing Indic-first intelligence for high-accuracy regional translation and processing of 'messy' data.",
+      "Clause Risk Comparator: Side-by-side redline diff comparing original vs. safer alternative clauses.",
+      "Indian Agreement Missing-Clause Checklist: Automated checks for lock-in, notice period, security deposit refund timeline, arbitration seat, and DPDP data retention.",
       "Contextual Contract Chat: A specialized sandbox for real-time Q&A regarding your uploaded documents.",
       "Lens-Link Ecosystem Sync: Direct integration with Study-Lens Pro to learn the theory and rules behind complex legal terms.",
       "Continuous Optimization: Ongoing performance tuning and community-requested feature implementation."
@@ -16,12 +17,13 @@ export const PATCH_UPDATES = [
     version: "v4.0",
     date: "December 2026",
     status: "LATEST",
-    title: "Summary Toggle & Strict Contract Chat",
-    description: "Executive report summaries, cleaner formatting, and strict document-grounded Q&A.",
+    title: "Summary Toggle, Redline Diff & Strict Contract Chat",
+    description: "Executive report summaries, side-by-side clause comparator, missing-clause checklist, and strict Gemini-grounded Q&A.",
     features: [
-      "Report Summary Toggle: Switch between a concise executive summary and the full diagnostic report.",
-      "Deduplicated Report & Clean Headings: Eliminates repeated clause text and raw markdown symbols.",
-      "Strict Document-Only Contract Chat: Grounded Q&A with off-topic refusal, Clear Chat, and real error states."
+      "Report Summary Toggle & Inconclusive Guard: Switch between a concise executive summary and the full diagnostic report with clear inconclusive notices.",
+      "Clause Risk Comparator & Missing-Clause Checklist: Side-by-side redline diff and Indian agreement safeguard checks.",
+      "Strict Document-Only Contract Chat: Gemini-grounded Q&A with off-topic refusal, Clear Chat, and real error states.",
+      "Pure Gemini Architecture & Build Cleanup: Removed third-party Sarvam routing and resolved all ESLint warnings."
     ]
   },
   {

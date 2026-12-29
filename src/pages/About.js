@@ -1,13 +1,26 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import SeoHead from '../components/SeoHead';
 
 function About() {
+  const softwareSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Legal-Lens Pro',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Web',
+    url: 'https://legal-lens-dun.vercel.app/',
+    author: { '@type': 'Person', name: 'Pragadishwar' },
+    description: 'AI-powered educational contract auditor built on Google Gemini to help users spot predatory clauses and understand Indian contract law.',
+  };
+
   return (
     <div style={styles.container}>
-      <Helmet>
-        <title>About Legal-Lens Pro | Meet the Founder Pragadishwar</title>
-        <meta name="description" content="Discover how Legal-Lens Pro uses Gemini 3 Flash to simplify the Indian Contract Act 1872. Built by AI Innovator Pragadishwar." />
-      </Helmet>
+      <SeoHead
+        title="About Legal-Lens Pro | Meet the Founder Pragadishwar"
+        description="Discover how Legal-Lens Pro uses Google Gemini to simplify the Indian Contract Act 1872. Built by AI Innovator Pragadishwar."
+        path="/about"
+        jsonLd={softwareSchema}
+      />
 
       {/* --- HERO SECTION --- */}
       <section style={styles.section}>

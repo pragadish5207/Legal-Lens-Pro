@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import SeoHead from '../components/SeoHead';
 
 function Contact() {
   const handleEmailClick = () => {
@@ -9,10 +9,11 @@ function Contact() {
 
   return (
     <div style={styles.container}>
-      <Helmet>
-        <title>Contact Founder | Legal-Lens Pro AI Legal Innovation</title>
-        <meta name="description" content="Connect with Pragadishwar, the founder of Legal-Lens Pro. Collaborate on AI legal-tech or report a feature request for Indian contract analysis." />
-      </Helmet>
+      <SeoHead
+        title="Contact Us | Legal-Lens Pro Support & Feedback"
+        description="Connect with Pragadishwar, the founder of Legal-Lens Pro, for feedback, bug reports, or educational AI legal-tech collaboration."
+        path="/contact"
+      />
 
       {/* --- HERO SECTION --- */}
       <section style={styles.section}>
