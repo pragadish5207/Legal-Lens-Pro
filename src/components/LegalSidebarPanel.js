@@ -100,13 +100,14 @@ const LegalSidebarPanel = ({ mode = 'tips', items = [], cyberMode = false }) => 
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
+        alignSelf: 'start',
         borderLeft: mode === 'cases' ? `3px solid ${accent}` : undefined,
         borderRight: mode === 'tips' ? `3px solid ${accent}` : undefined,
-        boxShadow: cyberMode ? themes.cyber.glow : '0 8px 28px rgba(0, 0, 0, 0.25)',
+        boxShadow: cyberMode ? themes.cyber.glow : '0 6px 20px rgba(0, 0, 0, 0.22)',
         background: cyberMode ? 'rgba(13, 14, 28, 0.88)' : 'rgba(17, 24, 39, 0.82)',
         backdropFilter: 'blur(12px)',
-        borderRadius: '14px',
-        padding: '16px',
+        borderRadius: '12px',
+        padding: '12px',
       }}
     >
       <style>{`
@@ -116,28 +117,46 @@ const LegalSidebarPanel = ({ mode = 'tips', items = [], cyberMode = false }) => 
         }
       `}</style>
 
-      {/* Header + Counter */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '8px' }}>
-        <h3 style={{ fontSize: '0.95rem', margin: 0, color: accent, letterSpacing: '0.4px' }}>
-          {mode === 'tips' ? '⚖️ LEGAL TIPS' : '📖 CASE STUDIES'}
+      {/* Header + Inline Search + Counter */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '8px' }}>
+        <h3 style={{ fontSize: '0.85rem', margin: 0, color: accent, letterSpacing: '0.3px', whiteSpace: 'nowrap' }}>
+          {mode === 'tips' ? '⚖️ TIPS' : '📖 CASES'}
         </h3>
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={mode === 'tips' ? 'Search...' : 'Search...'}
+          aria-label={mode === 'tips' ? 'Search Legal Tips' : 'Search Case Studies'}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            padding: '4px 8px',
+            borderRadius: '6px',
+            border: '1px solid rgba(255,255,255,0.16)',
+            backgroundColor: 'rgba(0,0,0,0.35)',
+            color: '#f8fafc',
+            fontSize: '11px',
+          }}
+        />
         <span
           style={{
-            fontSize: '11px',
+            fontSize: '10px',
             fontWeight: 'bold',
-            padding: '3px 9px',
+            padding: '2px 7px',
             borderRadius: '999px',
             backgroundColor: 'rgba(255,255,255,0.08)',
             color: '#e2e8f0',
             border: `1px solid ${accent}`,
+            whiteSpace: 'nowrap',
           }}
         >
-          {filteredItems.length > 0 ? `${padNum(index + 1)} / ${padNum(filteredItems.length)}` : '00 / 00'}
+          {filteredItems.length > 0 ? `${padNum(index + 1)}/${padNum(filteredItems.length)}` : '00/00'}
         </span>
       </div>
 
-      {/* Category Filter Pills */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '10px' }}>
+      {/* Single-Row Horizontally Scrollable Category Filter Pills */}
+      <div style={{ display: 'flex', flexWrap: 'nowrap', overflowX: 'auto', gap: '4px', marginBottom: '8px', paddingBottom: '2px' }}>
         {RESOURCE_CATEGORIES.map((cat) => {
           const active = category === cat;
           return (
@@ -146,14 +165,16 @@ const LegalSidebarPanel = ({ mode = 'tips', items = [], cyberMode = false }) => 
               type="button"
               onClick={() => setCategory(cat)}
               style={{
-                padding: '3px 8px',
+                padding: '2px 7px',
                 borderRadius: '999px',
-                fontSize: '10.5px',
+                fontSize: '10px',
                 fontWeight: active ? 'bold' : 'normal',
                 border: active ? `1px solid ${accent}` : '1px solid rgba(255,255,255,0.16)',
                 backgroundColor: active ? accent : 'rgba(255,255,255,0.05)',
                 color: active ? '#0b1120' : '#cbd5e1',
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
                 transition: '0.2s',
               }}
             >
@@ -163,36 +184,17 @@ const LegalSidebarPanel = ({ mode = 'tips', items = [], cyberMode = false }) => 
         })}
       </div>
 
-      {/* Quick Search */}
-      <input
-        type="text"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder={mode === 'tips' ? 'Search 50 tips...' : 'Search 50 cases...'}
-        aria-label={mode === 'tips' ? 'Search Legal Tips' : 'Search Case Studies'}
-        style={{
-          width: '100%',
-          boxSizing: 'border-box',
-          padding: '6px 10px',
-          marginBottom: '12px',
-          borderRadius: '8px',
-          border: '1px solid rgba(255,255,255,0.16)',
-          backgroundColor: 'rgba(0,0,0,0.35)',
-          color: '#f8fafc',
-          fontSize: '12px',
-        }}
-      />
-
-      {/* Card Body */}
+      {/* Compact Card Body */}
       <div
         style={{
           position: 'relative',
-          overflow: 'hidden',
-          borderRadius: '12px',
-          padding: '14px',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          borderRadius: '10px',
+          padding: '11px',
           backgroundColor: cyberMode ? 'rgba(15, 23, 42, 0.85)' : 'rgba(30, 41, 59, 0.78)',
           border: `1px solid ${cyberMode ? accent : 'rgba(255,255,255,0.12)'}`,
-          minHeight: '190px',
+          maxHeight: '220px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
