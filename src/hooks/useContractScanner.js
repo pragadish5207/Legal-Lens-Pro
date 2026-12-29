@@ -10,6 +10,7 @@ export const useContractScanner = (language, indianLawMode, indicEngine = "Auto"
   const [rawAnalysis, setRawAnalysis] = useState("");
   const [analysis, setAnalysis] = useState("");
   const [translationBadge, setTranslationBadge] = useState("English (Original)");
+  const [translationReason, setTranslationReason] = useState("");
   const [riskScore, setRiskScore] = useState(null); 
   const [loading, setLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Scanning document...");
@@ -45,15 +46,18 @@ export const useContractScanner = (language, indianLawMode, indicEngine = "Auto"
     if (!language || language.toLowerCase() === "english") {
       setAnalysis(rawAnalysis);
       setTranslationBadge("English (Original)");
+      setTranslationReason("");
       return;
     }
 
     setTranslationBadge("Translating...");
+    setTranslationReason("");
     translateReportText({ text: rawAnalysis, targetLanguage: language, indicEngine })
-      .then(({ translatedText, translationBadge: badge }) => {
+      .then(({ translatedText, translationBadge: badge, fallbackReason }) => {
         if (!cancelled) {
           setAnalysis(translatedText);
           setTranslationBadge(badge);
+          setTranslationReason(fallbackReason || "");
         }
       });
 
@@ -307,6 +311,7 @@ ${manualText}${sarvamExtractedNote}
     previews,
     analysis,
     translationBadge,
+    translationReason,
     riskScore, 
     loading,
     loadingMessage,

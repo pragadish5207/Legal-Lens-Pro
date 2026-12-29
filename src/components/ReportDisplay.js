@@ -4,7 +4,7 @@ import ClauseCards from './ClauseCards';
 import { parseClauses } from '../utils/clauseParser';
 import { themes } from '../constants';
 
-const ReportDisplay = ({ analysis, translationBadge, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
+const ReportDisplay = ({ analysis, translationBadge, translationReason, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
   const [showSummary, setShowSummary] = useState(false);
 
   // 1. --- LOADING GUARD ---
@@ -155,6 +155,7 @@ const ReportDisplay = ({ analysis, translationBadge, riskScore, modelError, load
           <h3 className="result-title" style={{ margin: 0 }}>📋 DIAGNOSTIC REPORT:</h3>
           {translationBadge && (
             <span
+              title={translationReason || translationBadge}
               style={{
                 padding: "3px 9px",
                 borderRadius: "999px",
@@ -202,6 +203,12 @@ const ReportDisplay = ({ analysis, translationBadge, riskScore, modelError, load
           {showSummary ? "📄 Full Report" : "⚡ Summary"}
         </button>
       </div>
+
+      {translationBadge === "Fallback: Gemini" && translationReason && (
+        <p style={{ margin: "0 0 12px 0", fontSize: "11px", color: "#d97706", textAlign: "left" }}>
+          ℹ️ Sarvam fallback reason: {translationReason}
+        </p>
+      )}
       
       <div style={{ textAlign: "left", color: cyberMode ? "#fff" : "#000" }}>
         {(() => {
@@ -209,6 +216,20 @@ const ReportDisplay = ({ analysis, translationBadge, riskScore, modelError, load
           if (modelError || riskScore === null || clauses.length === 0) {
             return (
               <div>
+                {showSummary && (
+                  <div style={{
+                    padding: "12px",
+                    marginBottom: "12px",
+                    borderRadius: "8px",
+                    border: "1px solid #ffaa00",
+                    backgroundColor: "rgba(255, 170, 0, 0.12)",
+                    color: cyberMode ? "#ffd166" : "#8a5a00",
+                    fontSize: "13px",
+                    fontWeight: "bold",
+                  }}>
+                    ⚡ Executive Summary unavailable: the scan failed or was inconclusive.
+                  </div>
+                )}
                 <div style={{
                   color: "#ff4444",
                   fontWeight: "bold",

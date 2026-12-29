@@ -34,6 +34,7 @@ export const translateReportText = async ({ text, targetLanguage, indicEngine = 
   }
 
   const targetCode = INDIC_LANG_CODES[targetLanguage];
+  let fallbackReason = '';
 
   if (indicEngine !== 'Gemini' && targetCode) {
     try {
@@ -53,8 +54,9 @@ export const translateReportText = async ({ text, targetLanguage, indicEngine = 
           }),
         });
         const data = await res.json();
-        if (data.fallback || !data.translatedText) {
+        if (!res.ok || data.fallback || !data.translatedText) {
           usedSarvam = false;
+          fallbackReason = data.reason || `Sarvam HTTP ${res.status}`;
           break;
         }
         translatedChunks.push(data.translatedText);
@@ -64,11 +66,16 @@ export const translateReportText = async ({ text, targetLanguage, indicEngine = 
         return {
           translatedText: translatedChunks.join('\n'),
           translationBadge: 'Translated via Sarvam',
+          fallbackReason: '',
         };
       }
     } catch (e) {
-      // Fall through to Gemini fallback
+      fallbackReason = e.message || 'Sarvam network/timeout error';
     }
+  } else if (indicEngine === 'Gemini') {
+    fallbackReason = 'Indic Engine set to Gemini Only';
+  } else if (!targetCode) {
+    fallbackReason = `Sarvam does not support ${targetLanguage}`;
   }
 
   // Gemini fallback
@@ -94,6 +101,7 @@ ${text}`;
         return {
           translatedText: reply,
           translationBadge: 'Fallback: Gemini',
+          fallbackReason,
         };
       }
     }
@@ -101,5 +109,5 @@ ${text}`;
     // Return original if both fail
   }
 
-  return { translatedText: text, translationBadge: 'English (Original)' };
+  return { translatedText: text, translationBadge: 'English (Original)', fallbackReason };
 };
