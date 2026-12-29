@@ -2,7 +2,6 @@ import './Layout.css';
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import { LEGAL_TIPS, CASE_STUDIES } from './legalData';
 import WhyChooseUs from './components/WhyChooseUs';
 
 // --- STYLES & ASSETS ---
@@ -29,9 +28,10 @@ import ReportDisplay from './components/ReportDisplay';
 // --- NEW HOOKS (The Brains) ---
 import { useContractScanner } from './hooks/useContractScanner';
 import ContractChat from './components/ContractChat';
+import LegalSidebarPanel from './components/LegalSidebarPanel';
+import { LEGAL_TIPS, CASE_STUDIES } from './data/legalResources';
 import { parseClauses } from './utils/clauseParser';
 import { exportReportToPdf } from './utils/pdfExport';
-import { useSidebarData } from './hooks/useSidebarData';
 
 function App() {
   // --- 1. UI & PREFERENCE STATES ---
@@ -41,18 +41,6 @@ function App() {
   const [language, setLanguage] = useState("English");
 
   // --- 2. THE BRAINS (Hooks) ---
-  const { 
-  tipIndex, 
-  caseIndex, 
-  totalTips, 
-  totalCases, 
-  isPlaying, 
-  nextTip, 
-  prevTip, 
-  nextCase, 
-  prevCase, 
-  togglePlay 
-} = useSidebarData();
   
   const {
     manualText, setManualText, handleFileChange, previews,
@@ -177,28 +165,7 @@ function App() {
 
               <div className="legal-lens-layout">
   {/* A. LEFT SIDEBAR: LEGAL TIPS */}
-  <aside className="sidebar-sticky" style={{ 
-    borderLeft: cyberMode ? `3px solid ${themes.cyber.accent}` : "3px solid #007bff",
-    boxShadow: cyberMode ? themes.cyber.glow : "none" 
-  }}>
-    <h3 style={{ fontSize: '1rem', marginBottom: '15px', color: cyberMode ? themes.cyber.secondary : '#4da6ff' }}>
-      ⚖️ LEGAL TIPS 
-      <span style={{ fontSize: '0.8rem', opacity: 0.7, marginLeft: '10px' }}>
-        ({tipIndex + 1}/{totalTips})
-      </span>
-    </h3>
-    
-    <div className="sidebar-card">{LEGAL_TIPS[tipIndex]}</div>
-
-    {/* --- NEW: SIDEBAR CONTROLS --- */}
-    <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', marginTop: '15px' }}>
-      <button onClick={prevTip} className="sidebar-ctrl-btn">⏮️</button>
-      <button onClick={togglePlay} className="sidebar-ctrl-btn">
-        {isPlaying ? '⏸️' : '▶️'}
-      </button>
-      <button onClick={nextTip} className="sidebar-ctrl-btn">⏭️</button>
-    </div>
-  </aside>
+  <LegalSidebarPanel mode="tips" items={LEGAL_TIPS} cyberMode={cyberMode} />
 
   {/* B. CENTER COLUMN: THE MAIN SCANNER */}
   <main className="main-scanner-content">
@@ -315,42 +282,7 @@ function App() {
   </main>
 
   {/* C. RIGHT SIDEBAR: CASE STUDIES */}
-  <aside className="sidebar-sticky" style={{ 
-    borderLeft: cyberMode ? `3px solid ${themes.cyber.secondary}` : "3px solid #ff00ff",
-    boxShadow: cyberMode ? themes.cyber.glow : "none" 
-  }}>
-    <h3 style={{ fontSize: '1rem', marginBottom: '15px', color: cyberMode ? themes.cyber.secondary : '#ff00ff' }}>
-      📖 CASE STUDIES 
-      <span style={{ fontSize: '0.8rem', opacity: 0.7, marginLeft: '10px' }}>
-        ({caseIndex + 1}/{totalCases})
-      </span>
-    </h3>
-    <div className="sidebar-card" style={{ borderLeftColor: cyberMode ? themes.cyber.secondary : "#ff00ff" }}>
-      <p style={{ color: "#fff", fontSize: "15px", lineHeight: "1.5", marginBottom: "15px" }}>
-        {CASE_STUDIES[caseIndex]}
-      </p>
-      
-      {/* VERIFY BUTTON */}
-      <button 
-        className="search-verify-btn"
-        onClick={() => {
-          const query = CASE_STUDIES[caseIndex];
-          window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
-        }}
-      >
-        <span>🔍</span> VERIFY ON GOOGLE
-      </button>
-
-      {/* --- NEW: SIDEBAR CONTROLS --- */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', marginTop: '20px' }}>
-        <button onClick={prevCase} className="sidebar-ctrl-btn">⏮️</button>
-        <button onClick={togglePlay} className="sidebar-ctrl-btn">
-          {isPlaying ? '⏸️' : '▶️'}
-        </button>
-        <button onClick={nextCase} className="sidebar-ctrl-btn">⏭️</button>
-      </div>
-    </div>
-  </aside>
+  <LegalSidebarPanel mode="cases" items={CASE_STUDIES} cyberMode={cyberMode} />
 </div>
             </>
           } />
