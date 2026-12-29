@@ -39,7 +39,6 @@ function App() {
   const [indianLawMode, setIndianLawMode] = useState(false);
   const [hasAgreed, setHasAgreed] = useState(false);
   const [language, setLanguage] = useState("English");
-  const [indicEngine, setIndicEngine] = useState("Auto");
 
   // --- 2. THE BRAINS (Hooks) ---
   const { 
@@ -57,9 +56,9 @@ function App() {
   
   const {
     manualText, setManualText, handleFileChange, previews,
-    analysis, translationBadge, translationReason, riskScore, loading, loadingMessage, apiStatus, modelError,
+    analysis, riskScore, loading, loadingMessage, apiStatus, modelError,
     resultsRef, analyzeContract, handleClear
-  } = useContractScanner(language, indianLawMode, indicEngine);
+  } = useContractScanner(language, indianLawMode);
 
   // Filter languages for the dropdown list
   const filteredLanguages = LANGUAGES.filter(lang => 
@@ -285,30 +284,6 @@ function App() {
         Indian Law Mode
       </label>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-        <label htmlFor="indic-engine-select" style={{ color: "#ccc", fontSize: "13px" }}>
-          Indic Engine:
-        </label>
-        <select
-          id="indic-engine-select"
-          value={indicEngine}
-          onChange={(e) => setIndicEngine(e.target.value)}
-          style={{
-            padding: "8px 10px",
-            borderRadius: "5px",
-            border: cyberMode ? `1px solid ${themes.cyber.secondary}` : "1px solid #444",
-            backgroundColor: cyberMode ? "#111" : "#222",
-            color: cyberMode ? themes.cyber.secondary : "#fff",
-            fontSize: "13px",
-            cursor: "pointer"
-          }}
-        >
-          <option value="Auto">Auto (Gemini Default)</option>
-          <option value="Sarvam">Sarvam (Indic / PDF)</option>
-          <option value="Gemini">Gemini Only</option>
-        </select>
-      </div>
-
       <button className="btn-scan" onClick={analyzeContract} disabled={loading}>
         {loading ? `⏳ ${loadingMessage}` : `🔍 SCAN FILES`}
       </button>
@@ -321,8 +296,6 @@ function App() {
     {/* --- RESULTS & REPORTS --- */}
     <ReportDisplay 
       analysis={analysis}
-      translationBadge={translationBadge}
-      translationReason={translationReason}
       riskScore={riskScore}
       modelError={modelError}
       loading={loading}

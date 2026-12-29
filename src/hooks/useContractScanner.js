@@ -1,16 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { LOADING_MESSAGES } from '../constants';
-import { translateReportText } from '../utils/indicTranslator';
 
-export const useContractScanner = (language, indianLawMode, indicEngine = "Auto") => {
+export const useContractScanner = (language, indianLawMode) => {
   // --- 1. STATE MANAGEMENT ---
   const [manualText, setManualText] = useState("");
   const [files, setFiles] = useState([]);
   const [previews, setPreviews] = useState([]);
-  const [rawAnalysis, setRawAnalysis] = useState("");
   const [analysis, setAnalysis] = useState("");
-  const [translationBadge, setTranslationBadge] = useState("English (Original)");
-  const [translationReason, setTranslationReason] = useState("");
   const [riskScore, setRiskScore] = useState(null); 
   const [loading, setLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Scanning document...");
@@ -37,34 +33,6 @@ export const useContractScanner = (language, indianLawMode, indicEngine = "Auto"
       resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [analysis]);
-
-  // --- 3B. LIVE LANGUAGE / ENGINE TRANSLATION ---
-  useEffect(() => {
-    if (!rawAnalysis || loading) return;
-    let cancelled = false;
-
-    if (!language || language.toLowerCase() === "english") {
-      setAnalysis(rawAnalysis);
-      setTranslationBadge("English (Original)");
-      setTranslationReason("");
-      return;
-    }
-
-    setTranslationBadge("Translating...");
-    setTranslationReason("");
-    translateReportText({ text: rawAnalysis, targetLanguage: language, indicEngine })
-      .then(({ translatedText, translationBadge: badge, fallbackReason }) => {
-        if (!cancelled) {
-          setAnalysis(translatedText);
-          setTranslationBadge(badge);
-          setTranslationReason(fallbackReason || "");
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [language, indicEngine, rawAnalysis, loading]);
 
   // --- 4. HANDLER: FILE UPLOAD & PREVIEW ---
   const handleFileChange = (e) => {
@@ -126,27 +94,6 @@ export const useContractScanner = (language, indianLawMode, indicEngine = "Auto"
 
     try {
       const fileParts = await Promise.all(files.map(fileToGenerativePart));
-
-      let sarvamExtractedNote = "";
-      if (indicEngine === "Sarvam" && fileParts.length > 0 && fileParts[0]?.inlineData?.mimeType === "application/pdf") {
-        try {
-          const sarvamRes = await fetch("/api/sarvam", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "parse",
-              fileName: files[0]?.name || "document.pdf",
-              fileBase64: fileParts[0].inlineData.data,
-            }),
-          });
-          const sarvamData = await sarvamRes.json();
-          if (!sarvamData.fallback && sarvamData.extractedText) {
-            sarvamExtractedNote = `\n\n--- SARVAM DOC-AI EXTRACTED TEXT ---\n${sarvamData.extractedText}`;
-          }
-        } catch (e) {
-          // Graceful fallback to Gemini multimodal
-        }
-      }
 
       // --- LEGAL-LENS PRO: ELITE MULTIMODAL AUDITOR v4.0 (FINAL) ---
 
@@ -232,7 +179,7 @@ Scan the content below. If it is not a legal document, state "Error: Invalid Inp
 Language: ${language}
 
 --- BEGIN CONTENT TO ANALYZE ---
-${manualText}${sarvamExtractedNote}
+${manualText}
 --- END CONTENT TO ANALYZE ---`;
 
       const response = await fetch('/api/analyze', {
@@ -287,14 +234,11 @@ ${manualText}${sarvamExtractedNote}
       // Clean the text: remove ONLY the [RISK_SCORE] tag. 
       // The AI's Disclaimer will now show up at the top of your UI report!
       const cleanedReport = resultText.replace(/\[RISK_SCORE:.*?\]/g, "").trim();
-      setRawAnalysis(cleanedReport);
       setAnalysis(cleanedReport);
       setApiStatus("online");
 
     } catch (error) {
       setRiskScore(null);
-      setRawAnalysis("");
-      setTranslationBadge("English (Original)");
       setApiStatus("error");
       setModelError(error.message || error.toString());
       setAnalysis("❌ SYSTEM FAILURE: Unable to process documents. " + (error.message || error.toString()));
@@ -310,8 +254,6 @@ ${manualText}${sarvamExtractedNote}
     handleFileChange,
     previews,
     analysis,
-    translationBadge,
-    translationReason,
     riskScore, 
     loading,
     loadingMessage,

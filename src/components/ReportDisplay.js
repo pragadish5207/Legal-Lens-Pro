@@ -4,7 +4,7 @@ import ClauseCards from './ClauseCards';
 import { parseClauses } from '../utils/clauseParser';
 import { themes } from '../constants';
 
-const ReportDisplay = ({ analysis, translationBadge, translationReason, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
+const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
   const [showSummary, setShowSummary] = useState(false);
 
   // 1. --- LOADING GUARD ---
@@ -151,41 +151,7 @@ const ReportDisplay = ({ analysis, translationBadge, translationReason, riskScor
       <RiskGauge score={riskScore} cyberMode={cyberMode} />
       
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px", gap: "10px", flexWrap: "wrap" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-          <h3 className="result-title" style={{ margin: 0 }}>📋 DIAGNOSTIC REPORT:</h3>
-          {translationBadge && (
-            <span
-              title={translationReason || translationBadge}
-              style={{
-                padding: "3px 9px",
-                borderRadius: "999px",
-                fontSize: "11px",
-                fontWeight: "bold",
-                backgroundColor:
-                  translationBadge === "Translated via Sarvam"
-                    ? "rgba(16, 185, 129, 0.16)"
-                    : translationBadge === "Fallback: Gemini"
-                    ? "rgba(245, 158, 11, 0.16)"
-                    : (cyberMode ? "rgba(6, 182, 212, 0.14)" : "#eef2ff"),
-                color:
-                  translationBadge === "Translated via Sarvam"
-                    ? "#10b981"
-                    : translationBadge === "Fallback: Gemini"
-                    ? "#d97706"
-                    : (cyberMode ? themes.cyber.secondary : "#3730a3"),
-                border: `1px solid ${
-                  translationBadge === "Translated via Sarvam"
-                    ? "#10b981"
-                    : translationBadge === "Fallback: Gemini"
-                    ? "#d97706"
-                    : (cyberMode ? themes.cyber.secondary : "#c7d2fe")
-                }`,
-              }}
-            >
-              {translationBadge}
-            </span>
-          )}
-        </div>
+        <h3 className="result-title" style={{ margin: 0 }}>📋 DIAGNOSTIC REPORT:</h3>
         <button
           type="button"
           onClick={() => setShowSummary((prev) => !prev)}
@@ -203,12 +169,6 @@ const ReportDisplay = ({ analysis, translationBadge, translationReason, riskScor
           {showSummary ? "📄 Full Report" : "⚡ Summary"}
         </button>
       </div>
-
-      {translationBadge === "Fallback: Gemini" && translationReason && (
-        <p style={{ margin: "0 0 12px 0", fontSize: "11px", color: "#d97706", textAlign: "left" }}>
-          ℹ️ Sarvam fallback reason: {translationReason}
-        </p>
-      )}
       
       <div style={{ textAlign: "left", color: cyberMode ? "#fff" : "#000" }}>
         {(() => {
