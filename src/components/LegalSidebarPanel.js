@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { RESOURCE_CATEGORIES } from '../data/legalResources';
-import { themes } from '../constants';
 
 const AUTO_ADVANCE_MS = 6500;
 
@@ -71,9 +70,7 @@ const LegalSidebarPanel = ({ mode = 'tips', items = [], cyberMode = false }) => 
   }, [isPlaying, isHovered, filteredItems.length]);
 
   const currentItem = filteredItems[index] || null;
-  const accent = mode === 'tips'
-    ? (cyberMode ? themes.cyber.accent : '#38bdf8')
-    : (cyberMode ? themes.cyber.secondary : '#c084fc');
+  const accent = mode === 'tips' ? '#60a5fa' : '#a78bfa';
 
   const padNum = (n) => String(n).padStart(2, '0');
 
@@ -101,11 +98,10 @@ const LegalSidebarPanel = ({ mode = 'tips', items = [], cyberMode = false }) => 
       onMouseLeave={() => setIsHovered(false)}
       style={{
         alignSelf: 'start',
-        borderLeft: mode === 'cases' ? `3px solid ${accent}` : undefined,
-        borderRight: mode === 'tips' ? `3px solid ${accent}` : undefined,
-        boxShadow: cyberMode ? themes.cyber.glow : '0 6px 20px rgba(0, 0, 0, 0.22)',
-        background: cyberMode ? 'rgba(13, 14, 28, 0.88)' : 'rgba(17, 24, 39, 0.82)',
-        backdropFilter: 'blur(12px)',
+        borderLeft: mode === 'cases' ? '2px solid #334155' : undefined,
+        borderRight: mode === 'tips' ? '2px solid #334155' : undefined,
+        boxShadow: '0 6px 20px rgba(0, 0, 0, 0.28)',
+        background: '#111827',
         borderRadius: '12px',
         padding: '12px',
       }}

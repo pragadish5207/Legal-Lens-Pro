@@ -9,12 +9,12 @@ export const themes = {
     text: "#ffffff"
   },
   cyber: {
-    bg: "#050505",
-    accent: "#ff00ff", // Neon Pink
-    secondary: "#00ffff", // Electric Cyan
-    card: "#000",
-    text: "#00ffff",
-    glow: "0 0 15px #ff00ff"
+    bg: "#0b0f17",
+    accent: "#2563eb",    // Calm Slate Blue
+    secondary: "#93c5fd", // Soft Sky Blue
+    card: "#111827",
+    text: "#e2e8f0",
+    glow: "0 6px 20px rgba(0, 0, 0, 0.35)"
   }
 };
 

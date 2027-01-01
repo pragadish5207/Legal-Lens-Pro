@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { themes } from '../constants';
 
 const ADMIN_EMAIL = 'pragadishwar5207@gmail.com';
 
@@ -28,6 +27,7 @@ const ProfileMenu = ({
   onDeleteContract,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [gsiReady, setGsiReady] = useState(false);
   const containerRef = useRef(null);
   const buttonRef = useRef(null);
   const initializedRef = useRef(false);
@@ -58,7 +58,7 @@ const ProfileMenu = ({
   useEffect(() => {
     if (!isOpen || !clientId || authUser) return undefined;
 
-    const tryInit = () => {
+    const tryInitAndRender = () => {
       if (!window.google?.accounts?.id || !buttonRef.current) return false;
       if (!initializedRef.current) {
         window.google.accounts.id.initialize({
@@ -82,17 +82,19 @@ const ProfileMenu = ({
       buttonRef.current.innerHTML = '';
       window.google.accounts.id.renderButton(buttonRef.current, {
         theme: 'filled_black',
-        size: 'medium',
+        size: 'large',
         shape: 'pill',
         text: 'signin_with',
+        width: 260,
       });
+      setGsiReady(true);
       return true;
     };
 
-    if (!tryInit()) {
+    if (!tryInitAndRender()) {
       const timer = setInterval(() => {
-        if (tryInit()) clearInterval(timer);
-      }, 350);
+        if (tryInitAndRender()) clearInterval(timer);
+      }, 300);
       return () => clearInterval(timer);
     }
     return undefined;
@@ -122,7 +124,7 @@ const ProfileMenu = ({
         position: 'fixed',
         top: '20px',
         right: '20px',
-        zIndex: 1000,
+        zIndex: 2000,
       }}
     >
       <button
@@ -131,13 +133,13 @@ const ProfileMenu = ({
         aria-expanded={isOpen}
         aria-label="Open Profile Menu"
         style={{
-          backgroundColor: themes.cyber.accent,
-          color: '#fff',
-          border: `1px solid ${themes.cyber.secondary}`,
+          backgroundColor: '#1e293b',
+          color: '#e2e8f0',
+          border: '1px solid #475569',
           borderRadius: '999px',
           padding: '8px 16px',
           cursor: 'pointer',
-          boxShadow: themes.cyber.glow,
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.35)',
           fontWeight: 'bold',
           fontSize: '13px',
           display: 'flex',
@@ -158,18 +160,19 @@ const ProfileMenu = ({
             top: '46px',
             right: 0,
             width: 'min(320px, calc(100vw - 32px))',
-            backgroundColor: '#0f1020',
-            border: `1px solid ${themes.cyber.secondary}`,
+            backgroundColor: '#111827',
+            border: '1px solid #334155',
             borderRadius: '14px',
             padding: '16px',
-            boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 255, 255, 0.2)',
-            color: '#f1f5f9',
+            boxShadow: '0 16px 40px rgba(0, 0, 0, 0.65)',
+            color: '#e2e8f0',
             textAlign: 'left',
+            zIndex: 2001,
           }}
         >
           {/* Account Info */}
-          <div style={{ marginBottom: '12px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '10px' }}>
-            <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#fff' }}>
+          <div style={{ marginBottom: '12px', borderBottom: '1px solid #1f2937', paddingBottom: '10px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#f8fafc' }}>
               {authUser ? authUser.name || authUser.email : 'Guest User'}
             </div>
             {authUser && (
@@ -188,9 +191,9 @@ const ProfileMenu = ({
                 borderRadius: '999px',
                 fontSize: '11.5px',
                 fontWeight: 'bold',
-                backgroundColor: isAdmin ? 'rgba(16, 185, 129, 0.16)' : 'rgba(6, 182, 212, 0.14)',
-                color: isAdmin ? '#10b981' : themes.cyber.secondary,
-                border: `1px solid ${isAdmin ? '#10b981' : themes.cyber.secondary}`,
+                backgroundColor: isAdmin ? 'rgba(16, 185, 129, 0.14)' : 'rgba(59, 130, 246, 0.14)',
+                color: isAdmin ? '#34d399' : '#93c5fd',
+                border: `1px solid ${isAdmin ? '#059669' : '#3b82f6'}`,
               }}
             >
               {tierText}
@@ -212,8 +215,8 @@ const ProfileMenu = ({
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: '8px',
-                  border: '1px solid #64748b',
-                  backgroundColor: 'rgba(255,255,255,0.06)',
+                  border: '1px solid #475569',
+                  backgroundColor: '#1e293b',
                   color: '#f8fafc',
                   fontSize: '12.5px',
                   fontWeight: 'bold',
@@ -222,14 +225,25 @@ const ProfileMenu = ({
               >
                 Sign out
               </button>
+            ) : !clientId ? (
+              <div style={{ fontSize: '11.5px', color: '#94a3b8', padding: '6px 8px', borderRadius: '8px', backgroundColor: '#1e293b', border: '1px solid #334155' }}>
+                Google Sign-In unavailable (Client ID not configured).
+              </div>
             ) : (
-              clientId && <div ref={buttonRef} />
+              <div>
+                <div ref={buttonRef} style={{ minHeight: '40px', display: 'flex', justifyContent: 'center' }} />
+                {!gsiReady && (
+                  <div style={{ fontSize: '11.5px', color: '#94a3b8', textAlign: 'center', marginTop: '4px' }}>
+                    Loading Google Sign-In...
+                  </div>
+                )}
+              </div>
             )}
           </div>
 
           {/* Saved Contracts (localStorage) */}
-          <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '10px' }}>
-            <div style={{ fontSize: '12px', fontWeight: 'bold', color: themes.cyber.secondary, marginBottom: '8px' }}>
+          <div style={{ borderTop: '1px solid #1f2937', paddingTop: '10px' }}>
+            <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#93c5fd', marginBottom: '8px' }}>
               📁 Saved Contracts ({savedContracts.length})
             </div>
             {savedContracts.length === 0 ? (
@@ -248,7 +262,7 @@ const ProfileMenu = ({
                       gap: '6px',
                       padding: '6px 8px',
                       borderRadius: '8px',
-                      backgroundColor: 'rgba(255,255,255,0.05)',
+                      backgroundColor: '#1e293b',
                       fontSize: '11.5px',
                     }}
                   >
