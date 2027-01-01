@@ -1,19 +1,18 @@
 import React from 'react';
 
 const WhyChooseUs = ({ cyberMode, themes }) => {
-  const accentColor = cyberMode ? themes.cyber.accent : '#007bff';
+  const accentColor = '#93c5fd';
 
   const cardStyle = {
     flex: '1',
     minWidth: '250px',
-    background: 'rgba(255, 255, 255, 0.03)',
-    border: `1px solid ${cyberMode ? 'rgba(0, 255, 0, 0.1)' : 'rgba(0, 123, 255, 0.1)'}`,
+    background: '#111827',
+    border: '1px solid #334155',
     padding: '25px',
     borderRadius: '15px',
     textAlign: 'center',
     transition: 'all 0.3s ease',
-    backdropFilter: 'blur(5px)',
-    boxShadow: cyberMode ? themes.cyber.glow : 'none'
+    boxShadow: '0 6px 20px rgba(0, 0, 0, 0.25)'
   };
 
   return (

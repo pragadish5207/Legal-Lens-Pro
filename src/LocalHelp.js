@@ -35,17 +35,17 @@ const LocalHelp = ({ cyberMode }) => {
  return (
     <div style={{ 
       padding: '20px', 
-      border: cyberMode ? '1px solid #00ffff' : '1px solid #ccc', 
-      borderRadius: '10px', 
+      border: '1px solid #334155', 
+      borderRadius: '12px', 
       marginTop: '20px', 
-      backgroundColor: cyberMode ? '#000' : '#f9f9f9',
-      color: cyberMode ? '#00ffff' : '#333'
+      backgroundColor: '#111827',
+      color: '#e2e8f0'
     }}>
-      <h3 style={{ color: cyberMode ? '#00ffff' : '#333' }}>⚖️ Find Legal Help Near You</h3>
+      <h3 style={{ color: '#f8fafc', marginTop: 0 }}>⚖️ Find Legal Help Near You</h3>
       
       {/* Searchable State Input */}
       <div style={{ marginBottom: '10px' }}>
-        <label>Search State: </label>
+        <label style={{ color: '#cbd5e1', fontSize: '14px' }}>Search State: </label>
         <input 
           list="state-list"
           placeholder="Type state name..."
@@ -53,11 +53,11 @@ const LocalHelp = ({ cyberMode }) => {
           value={selectedState}
           style={{ 
             marginLeft: '10px', 
-            padding: '8px',
-            borderRadius: '5px',
-            backgroundColor: cyberMode ? '#111' : '#fff',
-            color: cyberMode ? '#00ffff' : '#000',
-            border: cyberMode ? '1px solid #00ffff' : '1px solid #ccc',
+            padding: '8px 10px',
+            borderRadius: '6px',
+            backgroundColor: '#1e293b',
+            color: '#f8fafc',
+            border: '1px solid #334155',
             width: '200px'
           }}
         />

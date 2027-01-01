@@ -237,14 +237,22 @@ const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, re
             {justSaved ? "✅ Saved" : "💾 Save Contract"}
           </button>
         ) : (
-          <button
-            type="button"
-            className="btn-download"
-            onClick={() => onOpenProfile && onOpenProfile()}
-            style={{ backgroundColor: "#1e293b", color: "#94a3b8", border: "1px solid #334155" }}
-          >
-            🔒 Save Contract (Sign in required)
-          </button>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px" }}>
+            <button
+              type="button"
+              className="btn-download"
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (onOpenProfile) onOpenProfile();
+              }}
+              style={{ backgroundColor: "#1e293b", color: "#94a3b8", border: "1px solid #334155" }}
+            >
+              🔒 Save Contract (Sign in required)
+            </button>
+            <span style={{ fontSize: "11px", color: "#94a3b8" }}>
+              Sign in via Profile to save locally
+            </span>
+          </div>
         )}
         <button className="btn-download" onClick={handleCopy} style={{backgroundColor: "#333"}}>
           📋 COPY TEXT

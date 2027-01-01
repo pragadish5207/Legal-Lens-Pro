@@ -12,7 +12,7 @@ function Terms() {
 
       {/* --- HEADER --- */}
       <section style={styles.section}>
-        <h1 className="gradient-text" style={styles.heading}>Terms of Service</h1>
+        <h1 style={{ ...styles.heading, color: '#f8fafc' }}>Terms of Service</h1>
         <p style={styles.tagline}>LAST UPDATED: January 1, 2027 | VERSION 4.0</p>
         <p style={styles.paragraph}>
           <strong>Rate Limits, Google Sign-In &amp; Ephemeral Processing:</strong> Uploaded contracts are processed ephemerally in real time on our servers—no contract documents or PII are ever stored in a server database (DPDP Act 2023 aligned). Dual-window fair-use limits apply: <strong>Guest</strong> (2/hour &amp; 10/day), <strong>Signed-in Google User</strong> (10/hour &amp; 50/day), and <strong>Admin</strong> (Unlimited). The optional <strong>Save Contract</strong> feature for signed-in users stores analysis summaries solely in your browser (<code>localStorage</code>). Contact: <strong>pragadishwar5207@gmail.com</strong>.
