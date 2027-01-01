@@ -141,9 +141,11 @@ const ClauseCards = ({ clauses, cyberMode }) => {
                 </p>
               )}
 
-              <p style={{ margin: 0, fontSize: '13px', color: cyberMode ? '#80dfff' : '#0056b3' }}>
-                <strong>⚖️ Indian Contract Act / DPDP Act Note:</strong> {item.legalNote}
-              </p>
+              {item.legalNote && (
+                <p style={{ margin: 0, fontSize: '12.5px', color: '#93c5fd' }}>
+                  <strong>⚖️ Statutory Note:</strong> {item.legalNote}
+                </p>
+              )}
             </div>
           );
         })}

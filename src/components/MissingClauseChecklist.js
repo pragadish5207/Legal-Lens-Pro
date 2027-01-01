@@ -1,83 +1,91 @@
 import React from 'react';
-import { themes } from '../constants';
 
 const CHECKLIST_ITEMS = [
   {
     id: 'lockin',
     label: 'Lock-in Period & Exit Terms',
-    regex: /lock-?in|exit\s+clause|minimum\s+tenure/i,
+    positiveRegex: /mutual\s+exit|no\s+lock-?in|early\s+termination\s+allowed/i,
+    contradictRegex: /lock-?in|cannot\s+terminate|no\s+early\s+exit|minimum\s+tenure/i,
     note: 'Prevents unfair penalties if you need to exit early.',
   },
   {
     id: 'notice',
     label: 'Mutual Notice Period',
-    regex: /notice\s+period|termination\s+notice|\d+\s+days?\s+notice/i,
+    positiveRegex: /mutual\s+notice|\d+\s+days?\s+(?:written\s+)?notice/i,
+    contradictRegex: /terminate\s+immediately\s+without\s+notice|24-?hour\s+termination|unilateral\s+termination/i,
     note: 'Ensures both parties have fair advance termination notice.',
   },
   {
     id: 'deposit',
     label: 'Security Deposit Refund Timeline',
-    regex: /security\s+deposit|deposit\s+refund|refund\s+policy|refund/i,
+    positiveRegex: /deposit\s+refund\s+within|refunded\s+within\s+\d+\s+days/i,
+    contradictRegex: /non-?refundable|forfeit\s+(?:the\s+)?deposit|no\s+refund/i,
     note: 'Specifies exact days and conditions for deposit return.',
   },
   {
     id: 'arbitration',
     label: 'Arbitration Seat & Jurisdiction',
-    regex: /arbitration|seat\s+of|jurisdiction|indian\s+contract\s+act/i,
-    note: 'Clarifies dispute resolution venue and governing Indian law.',
+    positiveRegex: /mutual\s+arbitrator|arbitration\s+seat|indian\s+contract\s+act/i,
+    contradictRegex: /sole\s+arbitrator\s+appointed\s+by|waive\s+right\s+to\s+court/i,
+    note: 'Clarifies fair dispute resolution venue and governing Indian law.',
   },
   {
     id: 'dpdp',
     label: 'DPDP Act 2023 Data Retention',
-    regex: /dpdp|data\s+protection|data\s+retention|privacy/i,
+    positiveRegex: /dpdp|data\s+deletion|retention\s+timeline|purpose\s+limit/i,
+    contradictRegex: /perpetual\s+data\s+rights|retain\s+data\s+indefinitely/i,
     note: 'Protects personal data under India’s Digital Personal Data Protection Act.',
   },
 ];
 
-const MissingClauseChecklist = ({ analysis, cyberMode }) => {
+const MissingClauseChecklist = ({ analysis }) => {
   if (!analysis) return null;
 
   return (
     <div
       style={{
-        marginTop: '20px',
-        marginBottom: '20px',
-        padding: '16px',
-        borderRadius: '10px',
-        border: cyberMode ? `1px solid ${themes.cyber.secondary}` : '1px solid #d0d7de',
-        backgroundColor: cyberMode ? 'rgba(255,255,255,0.04)' : '#f8f9fa',
-        textAlign: 'left',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+        gap: '10px',
+        marginTop: '10px',
       }}
     >
-      <h4 style={{ margin: '0 0 12px 0', color: cyberMode ? themes.cyber.secondary : '#0f3c78' }}>
-        🇮🇳 INDIAN AGREEMENT SAFEGUARD CHECKLIST
-      </h4>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
-        {CHECKLIST_ITEMS.map((item) => {
-          const found = item.regex.test(analysis);
-          return (
-            <div
-              key={item.id}
-              style={{
-                padding: '10px 12px',
-                borderRadius: '8px',
-                borderLeft: `4px solid ${found ? '#28a745' : '#ffaa00'}`,
-                backgroundColor: cyberMode ? 'rgba(0,0,0,0.35)' : '#fff',
-                borderTop: '1px solid rgba(128,128,128,0.2)',
-                borderRight: '1px solid rgba(128,128,128,0.2)',
-                borderBottom: '1px solid rgba(128,128,128,0.2)',
-              }}
-            >
-              <div style={{ fontSize: '13px', fontWeight: 'bold', color: found ? '#28a745' : '#d97706' }}>
-                {found ? '✅ Mentioned' : '⚠️ Missing / Review'}: {item.label}
-              </div>
-              <div style={{ fontSize: '11.5px', opacity: 0.8, marginTop: '4px' }}>
-                {item.note}
-              </div>
+      {CHECKLIST_ITEMS.map((item) => {
+        const isContradicted = item.contradictRegex.test(analysis);
+        const isMentioned = !isContradicted && item.positiveRegex.test(analysis);
+
+        let statusLabel = '⚠️ Missing';
+        let statusColor = '#f59e0b';
+        if (isContradicted) {
+          statusLabel = '❌ Contradicted';
+          statusColor = '#ef4444';
+        } else if (isMentioned) {
+          statusLabel = '✅ Mentioned';
+          statusColor = '#10b981';
+        }
+
+        return (
+          <div
+            key={item.id}
+            style={{
+              padding: '10px 12px',
+              borderRadius: '8px',
+              borderLeft: `4px solid ${statusColor}`,
+              backgroundColor: '#1e293b',
+              borderTop: '1px solid #334155',
+              borderRight: '1px solid #334155',
+              borderBottom: '1px solid #334155',
+            }}
+          >
+            <div style={{ fontSize: '12.5px', fontWeight: 'bold', color: statusColor }}>
+              {statusLabel}: {item.label}
             </div>
-          );
-        })}
-      </div>
+            <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '4px' }}>
+              {item.note}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 };

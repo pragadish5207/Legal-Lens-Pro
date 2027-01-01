@@ -19,9 +19,11 @@ export const parseClauses = (analysisText) => {
     const rawSeverity = extractField('Severity') || 'Medium';
     const explanation = extractField('Explanation');
     const impact = extractField('Impact');
+    const rawLegalRef = extractField('Legal Reference');
     const legalNote =
-      extractField('Legal Reference') ||
-      'Review under Indian Contract Act (1872) & DPDP Act (2023) principles.';
+      rawLegalRef && !/general principles|not applicable|none/i.test(rawLegalRef)
+        ? rawLegalRef
+        : '';
 
     let severity = 'caution';
     let severityLabel = 'Caution';
