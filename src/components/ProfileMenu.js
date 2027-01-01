@@ -28,14 +28,35 @@ const ProfileMenu = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [gsiReady, setGsiReady] = useState(false);
+  const [clientId, setClientId] = useState(
+    () =>
+      process.env.REACT_APP_GOOGLE_CLIENT_ID ||
+      process.env.VITE_GOOGLE_CLIENT_ID ||
+      ''
+  );
+  const [configLoaded, setConfigLoaded] = useState(Boolean(clientId));
   const containerRef = useRef(null);
   const buttonRef = useRef(null);
   const initializedRef = useRef(false);
 
-  const clientId =
-    process.env.REACT_APP_GOOGLE_CLIENT_ID ||
-    process.env.VITE_GOOGLE_CLIENT_ID ||
-    '';
+  useEffect(() => {
+    if (clientId) return undefined;
+    let cancelled = false;
+    fetch('/api/config')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((data) => {
+        if (!cancelled) {
+          if (data?.googleClientId) setClientId(data.googleClientId);
+          setConfigLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setConfigLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [clientId]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -225,6 +246,10 @@ const ProfileMenu = ({
               >
                 Sign out
               </button>
+            ) : !configLoaded ? (
+              <div style={{ fontSize: '11.5px', color: '#94a3b8', textAlign: 'center', padding: '6px 8px' }}>
+                Loading Google Sign-In...
+              </div>
             ) : !clientId ? (
               <div style={{ fontSize: '11.5px', color: '#94a3b8', padding: '6px 8px', borderRadius: '8px', backgroundColor: '#1e293b', border: '1px solid #334155' }}>
                 Google Sign-In unavailable (Client ID not configured).
