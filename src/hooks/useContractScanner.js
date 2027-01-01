@@ -265,6 +265,13 @@ ${manualText}
     setLoading(false);
   };
 
+  const loadSavedAnalysis = ({ diagnosticReport, riskScore: savedScore, contractText }) => {
+    setModelError("");
+    setManualText(contractText || "");
+    setRiskScore(savedScore !== undefined ? savedScore : null);
+    setAnalysis(diagnosticReport || "");
+  };
+
   // --- 8. THE TOOLKIT ---
   return {
     manualText,
@@ -280,6 +287,7 @@ ${manualText}
     modelError,
     resultsRef,
     analyzeContract,
-    handleClear
+    handleClear,
+    loadSavedAnalysis
   };
 };

@@ -81,7 +81,7 @@ function App() {
   const {
     manualText, setManualText, handleFileChange, previews,
     analysis, riskScore, loading, loadingMessage, apiStatus, modelError,
-    resultsRef, analyzeContract, handleClear
+    resultsRef, analyzeContract, handleClear, loadSavedAnalysis
   } = useContractScanner(language, indianLawMode, authUser, setRateLimit);
 
   // Filter languages for the dropdown list
@@ -176,7 +176,15 @@ function App() {
                 isOpen={profileOpen}
                 onToggle={setProfileOpen}
                 onViewContract={(item) => {
-                  setManualText(item.text || '');
+                  if (item.diagnosticReport) {
+                    loadSavedAnalysis({
+                      diagnosticReport: item.diagnosticReport,
+                      riskScore: item.riskScore,
+                      contractText: item.contractText || item.text || '',
+                    });
+                  } else {
+                    setManualText(item.contractText || item.text || '');
+                  }
                 }}
                 onDeleteContract={(id) => {
                   setSavedContracts((prev) => {
@@ -317,18 +325,35 @@ function App() {
       onOpenProfile={() => setProfileOpen(true)}
       onSaveContract={() => {
         const snippet = (manualText || analysis || 'Scanned Contract').trim().slice(0, 42);
+        const riskLevel =
+          riskScore === null || riskScore === undefined
+            ? 'INCONCLUSIVE'
+            : riskScore > 7
+            ? 'DANGER'
+            : riskScore > 3
+            ? 'MODERATE'
+            : 'SAFE';
         const entry = {
           id: Date.now(),
           title: snippet || 'Scanned Contract',
+          savedAt: new Date().toISOString(),
           date: new Date().toLocaleDateString(),
           riskScore,
-          text: manualText || analysis,
+          riskLevel,
+          contractText: (manualText || '').slice(0, 12000),
+          diagnosticReport: (analysis || '').slice(0, 24000),
         };
         setSavedContracts((prev) => {
-          const next = [entry, ...prev].slice(0, 15);
+          let next = [entry, ...prev].slice(0, 10);
           try {
             localStorage.setItem('llp_saved_contracts', JSON.stringify(next));
-          } catch {}
+          } catch (err) {
+            // Guard against QuotaExceededError by keeping fewer entries
+            next = [entry, ...prev].slice(0, 3);
+            try {
+              localStorage.setItem('llp_saved_contracts', JSON.stringify(next));
+            } catch {}
+          }
           return next;
         });
       }}
