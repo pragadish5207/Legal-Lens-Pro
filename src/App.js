@@ -42,6 +42,19 @@ const getSavedKey = (user) => {
   return id ? `llp_saved_contracts_${id}` : null;
 };
 
+const normalizeText = (str) =>
+  String(str || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const computeScanFingerprint = (contractText, riskScore, diagnosticReport) => {
+  const normContract = normalizeText(contractText).slice(0, 12000);
+  const normReport = normalizeText(diagnosticReport).slice(0, 24000);
+  const scorePart = riskScore === null || riskScore === undefined ? 'na' : String(riskScore);
+  return `${scorePart}::${normContract.length}:${normContract.slice(0, 200)}::${normReport.length}:${normReport.slice(0, 300)}`;
+};
+
 function App() {
   // --- 1. UI & PREFERENCE STATES ---
   const cyberMode = true;
@@ -73,6 +86,8 @@ function App() {
   const [saveStatus, setSaveStatus] = useState('');
   const [rateLimit, setRateLimit] = useState(null);
 
+  const visibleSavedContracts = authUser ? savedContracts : [];
+
   const loadUserSavedContracts = (user) => {
     try {
       const key = getSavedKey(user);
@@ -98,6 +113,11 @@ function App() {
   };
 
   const handleSignOut = () => {
+    if (window.google?.accounts?.id?.disableAutoSelect) {
+      try {
+        window.google.accounts.id.disableAutoSelect();
+      } catch {}
+    }
     setAuthUser(null);
     setRateLimit(null);
     setSavedContracts([]);
@@ -376,30 +396,42 @@ function App() {
         handleClear();
       }}
       saveStatus={saveStatus}
-      savedCount={authUser ? savedContracts.length : 0}
+      savedCount={visibleSavedContracts.length}
       savedLimit={MAX_SAVED_CONTRACTS}
       isCurrentScanSaved={Boolean(
         authUser &&
         analysis &&
-        savedContracts.some(
-          (c) => c.diagnosticReport && c.diagnosticReport === (analysis || '').slice(0, 24000) && c.riskScore === riskScore
-        )
+        (() => {
+          const liveFp = computeScanFingerprint(manualText, riskScore, analysis);
+          return visibleSavedContracts.some((c) => {
+            const existingFp =
+              c.fingerprint ||
+              computeScanFingerprint(c.contractText || c.text, c.riskScore, c.diagnosticReport);
+            return existingFp === liveFp;
+          });
+        })()
       )}
       onOpenProfile={() => setProfileOpen(true)}
       onSaveContract={() => {
         const key = getSavedKey(authUser);
         if (!key || modelError || riskScore === null || !analysis) return;
 
+        const trimmedContract = (manualText || '').slice(0, 12000);
         const trimmedReport = (analysis || '').slice(0, 24000);
-        const alreadySaved = savedContracts.some(
-          (c) => c.diagnosticReport && c.diagnosticReport === trimmedReport && c.riskScore === riskScore
-        );
+        const fingerprint = computeScanFingerprint(trimmedContract, riskScore, trimmedReport);
+
+        const alreadySaved = visibleSavedContracts.some((c) => {
+          const existingFp =
+            c.fingerprint ||
+            computeScanFingerprint(c.contractText || c.text, c.riskScore, c.diagnosticReport);
+          return existingFp === fingerprint;
+        });
         if (alreadySaved) {
           setSaveStatus('duplicate');
           return;
         }
 
-        if (savedContracts.length >= MAX_SAVED_CONTRACTS) {
+        if (visibleSavedContracts.length >= MAX_SAVED_CONTRACTS) {
           setSaveStatus('limit');
           return;
         }
@@ -413,15 +445,16 @@ function App() {
             : 'SAFE';
         const entry = {
           id: Date.now(),
+          fingerprint,
           title: snippet || 'Scanned Contract',
           savedAt: new Date().toISOString(),
           date: new Date().toLocaleDateString(),
           riskScore,
           riskLevel,
-          contractText: (manualText || '').slice(0, 12000),
+          contractText: trimmedContract,
           diagnosticReport: trimmedReport,
         };
-        const next = [entry, ...savedContracts];
+        const next = [entry, ...visibleSavedContracts];
         try {
           localStorage.setItem(key, JSON.stringify(next));
           setSavedContracts(next);
