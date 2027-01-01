@@ -35,6 +35,13 @@ import { LEGAL_TIPS, CASE_STUDIES } from './data/legalResources';
 import { parseClauses } from './utils/clauseParser';
 import { exportReportToPdf } from './utils/pdfExport';
 
+const MAX_SAVED_CONTRACTS = 15;
+const getSavedKey = (user) => {
+  if (!user) return null;
+  const id = (user.email || user.sub || '').trim().toLowerCase();
+  return id ? `llp_saved_contracts_${id}` : null;
+};
+
 function App() {
   // --- 1. UI & PREFERENCE STATES ---
   const cyberMode = true;
@@ -42,14 +49,6 @@ function App() {
   const [hasAgreed, setHasAgreed] = useState(false);
   const [language, setLanguage] = useState("English");
   const [profileOpen, setProfileOpen] = useState(false);
-  const [savedContracts, setSavedContracts] = useState(() => {
-    try {
-      const saved = localStorage.getItem('llp_saved_contracts');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
   const [authUser, setAuthUser] = useState(() => {
     try {
       const saved = sessionStorage.getItem('llp_auth_user');
@@ -58,11 +57,41 @@ function App() {
       return null;
     }
   });
+  const [savedContracts, setSavedContracts] = useState(() => {
+    try {
+      const key = getSavedKey(
+        JSON.parse(sessionStorage.getItem('llp_auth_user') || 'null')
+      );
+      if (!key) return [];
+      const saved = localStorage.getItem(key);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [viewingSavedScan, setViewingSavedScan] = useState(null);
+  const [saveStatus, setSaveStatus] = useState('');
   const [rateLimit, setRateLimit] = useState(null);
+
+  const loadUserSavedContracts = (user) => {
+    try {
+      const key = getSavedKey(user);
+      if (!key) {
+        setSavedContracts([]);
+        return;
+      }
+      const saved = localStorage.getItem(key);
+      setSavedContracts(saved ? JSON.parse(saved) : []);
+    } catch {
+      setSavedContracts([]);
+    }
+  };
 
   const handleSignIn = (user) => {
     setAuthUser(user);
     setRateLimit(null);
+    setSaveStatus('');
+    loadUserSavedContracts(user);
     try {
       sessionStorage.setItem('llp_auth_user', JSON.stringify(user));
     } catch {}
@@ -71,6 +100,9 @@ function App() {
   const handleSignOut = () => {
     setAuthUser(null);
     setRateLimit(null);
+    setSavedContracts([]);
+    setViewingSavedScan(null);
+    setSaveStatus('');
     try {
       sessionStorage.removeItem('llp_auth_user');
     } catch {}
@@ -172,28 +204,43 @@ function App() {
                 onSignIn={handleSignIn}
                 onSignOut={handleSignOut}
                 rateLimit={rateLimit}
-                savedContracts={savedContracts}
+                savedContracts={authUser ? savedContracts : []}
+                savedLimit={MAX_SAVED_CONTRACTS}
                 isOpen={profileOpen}
                 onToggle={setProfileOpen}
                 onViewContract={(item) => {
+                  const contractText = item.contractText || item.text || '';
                   if (item.diagnosticReport) {
                     loadSavedAnalysis({
                       diagnosticReport: item.diagnosticReport,
                       riskScore: item.riskScore,
-                      contractText: item.contractText || item.text || '',
+                      contractText,
+                    });
+                    setViewingSavedScan({
+                      title: item.title || 'Saved Contract',
+                      date: item.date || (item.savedAt ? new Date(item.savedAt).toLocaleDateString() : ''),
+                      contractText,
                     });
                   } else {
-                    setManualText(item.contractText || item.text || '');
+                    setManualText(contractText);
+                    setViewingSavedScan({
+                      title: item.title || 'Saved Contract',
+                      date: item.date || (item.savedAt ? new Date(item.savedAt).toLocaleDateString() : ''),
+                      contractText,
+                    });
                   }
                 }}
                 onDeleteContract={(id) => {
+                  const key = getSavedKey(authUser);
+                  if (!key) return;
                   setSavedContracts((prev) => {
                     const next = prev.filter((c) => c.id !== id);
                     try {
-                      localStorage.setItem('llp_saved_contracts', JSON.stringify(next));
+                      localStorage.setItem(key, JSON.stringify(next));
                     } catch {}
                     return next;
                   });
+                  setSaveStatus('');
                 }}
               />
 
@@ -322,13 +369,44 @@ function App() {
       handleCopy={handleCopy}
       handleDownload={handleDownload}
       authUser={authUser}
+      contractText={viewingSavedScan ? viewingSavedScan.contractText : manualText}
+      viewingSavedScan={viewingSavedScan}
+      onExitSavedView={() => {
+        setViewingSavedScan(null);
+        handleClear();
+      }}
+      saveStatus={saveStatus}
+      savedCount={authUser ? savedContracts.length : 0}
+      savedLimit={MAX_SAVED_CONTRACTS}
+      isCurrentScanSaved={Boolean(
+        authUser &&
+        analysis &&
+        savedContracts.some(
+          (c) => c.diagnosticReport && c.diagnosticReport === (analysis || '').slice(0, 24000) && c.riskScore === riskScore
+        )
+      )}
       onOpenProfile={() => setProfileOpen(true)}
       onSaveContract={() => {
+        const key = getSavedKey(authUser);
+        if (!key || modelError || riskScore === null || !analysis) return;
+
+        const trimmedReport = (analysis || '').slice(0, 24000);
+        const alreadySaved = savedContracts.some(
+          (c) => c.diagnosticReport && c.diagnosticReport === trimmedReport && c.riskScore === riskScore
+        );
+        if (alreadySaved) {
+          setSaveStatus('duplicate');
+          return;
+        }
+
+        if (savedContracts.length >= MAX_SAVED_CONTRACTS) {
+          setSaveStatus('limit');
+          return;
+        }
+
         const snippet = (manualText || analysis || 'Scanned Contract').trim().slice(0, 42);
         const riskLevel =
-          riskScore === null || riskScore === undefined
-            ? 'INCONCLUSIVE'
-            : riskScore > 7
+          riskScore > 7
             ? 'DANGER'
             : riskScore > 3
             ? 'MODERATE'
@@ -341,21 +419,16 @@ function App() {
           riskScore,
           riskLevel,
           contractText: (manualText || '').slice(0, 12000),
-          diagnosticReport: (analysis || '').slice(0, 24000),
+          diagnosticReport: trimmedReport,
         };
-        setSavedContracts((prev) => {
-          let next = [entry, ...prev].slice(0, 10);
-          try {
-            localStorage.setItem('llp_saved_contracts', JSON.stringify(next));
-          } catch (err) {
-            // Guard against QuotaExceededError by keeping fewer entries
-            next = [entry, ...prev].slice(0, 3);
-            try {
-              localStorage.setItem('llp_saved_contracts', JSON.stringify(next));
-            } catch {}
-          }
-          return next;
-        });
+        const next = [entry, ...savedContracts];
+        try {
+          localStorage.setItem(key, JSON.stringify(next));
+          setSavedContracts(next);
+          setSaveStatus('saved');
+        } catch (err) {
+          setSaveStatus('quota');
+        }
       }}
     />
 

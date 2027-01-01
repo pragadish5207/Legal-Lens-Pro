@@ -23,6 +23,7 @@ const ProfileMenu = ({
   onSignOut,
   rateLimit,
   savedContracts = [],
+  savedLimit = 15,
   onViewContract,
   onDeleteContract,
   isOpen: controlledOpen,
@@ -277,9 +278,15 @@ const ProfileMenu = ({
           {/* Saved Contracts (localStorage) */}
           <div style={{ borderTop: '1px solid #1f2937', paddingTop: '10px' }}>
             <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#93c5fd', marginBottom: '8px' }}>
-              📁 Saved Contracts ({savedContracts.length})
+              {authUser
+                ? `📁 Saved Contracts (${savedContracts.length}/${savedLimit})`
+                : '📁 Saved Contracts'}
             </div>
-            {savedContracts.length === 0 ? (
+            {!authUser ? (
+              <div style={{ fontSize: '12px', color: '#94a3b8' }}>
+                Sign in with Google to view and save contracts locally.
+              </div>
+            ) : savedContracts.length === 0 ? (
               <div style={{ fontSize: '12px', color: '#94a3b8' }}>
                 No saved contracts yet
               </div>

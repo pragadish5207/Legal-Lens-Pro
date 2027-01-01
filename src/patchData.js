@@ -23,7 +23,8 @@ export const PATCH_UPDATES = [
       "Single Calm Dark Slate UI: Removed dual Pro/Cyber mode toggle for a consistent, low-glare reading experience.",
       "Top-Right Profile Menu & Google OAuth: One-click Google Sign-In with live quota badges.",
       "Dual-Window Rate Limiting: Server-enforced Upstash Redis limits (Guest: 2/hr & 10/day; Signed-in: 10/hr & 50/day).",
-      "Local Saved Contracts: Signed-in users can save, view, and delete contract analyses in browser localStorage.",
+      "Local Saved Contracts (15/account): Per-user scoped localStorage cap with duplicate prevention, QuotaExceededError handling, and Sign out session guards.",
+      "Side-by-Side Saved Scan Viewer: Click any saved item in Profile to restore both the contract text and full diagnostic report with Copy/PDF export.",
       "Updated Terms & How to Use: Documented January 2027 limits, ephemeral processing, and Profile workflow."
     ]
   },

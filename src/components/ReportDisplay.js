@@ -15,11 +15,17 @@ const ReportDisplay = ({
   handleCopy,
   handleDownload,
   authUser,
+  contractText = '',
+  viewingSavedScan = null,
+  onExitSavedView,
+  saveStatus = '',
+  savedCount = 0,
+  savedLimit = 15,
+  isCurrentScanSaved = false,
   onSaveContract,
   onOpenProfile,
 }) => {
   const [showSummary, setShowSummary] = useState(false);
-  const [justSaved, setJustSaved] = useState(false);
 
   if (loading) {
     return (
@@ -180,6 +186,60 @@ const ReportDisplay = ({
         marginTop: '20px',
       }}
     >
+      {viewingSavedScan && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '8px',
+            marginBottom: '14px',
+            padding: '10px 14px',
+            borderRadius: '10px',
+            backgroundColor: '#1e293b',
+            border: '1px solid #3b82f6',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span
+              style={{
+                padding: '3px 9px',
+                borderRadius: '999px',
+                fontSize: '11px',
+                fontWeight: 'bold',
+                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                color: '#93c5fd',
+                border: '1px solid #3b82f6',
+              }}
+            >
+              Viewing saved scan
+            </span>
+            {viewingSavedScan.date && (
+              <span style={{ fontSize: '12px', color: '#94a3b8' }}>
+                {viewingSavedScan.date}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => onExitSavedView && onExitSavedView()}
+            style={{
+              padding: '5px 12px',
+              borderRadius: '6px',
+              border: '1px solid #475569',
+              backgroundColor: '#0f172a',
+              color: '#e2e8f0',
+              fontSize: '12px',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+            }}
+          >
+            ← Back to live scanner
+          </button>
+        </div>
+      )}
+
       <RiskGauge score={riskScore} cyberMode={cyberMode} />
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px', gap: '10px', flexWrap: 'wrap' }}>
@@ -201,6 +261,45 @@ const ReportDisplay = ({
           {showSummary ? '📄 Full Report' : '⚡ Summary'}
         </button>
       </div>
+
+      <div
+        style={{
+          display: viewingSavedScan ? 'grid' : 'block',
+          gridTemplateColumns: viewingSavedScan ? 'repeat(auto-fit, minmax(280px, 1fr))' : undefined,
+          gap: viewingSavedScan ? '16px' : undefined,
+          alignItems: 'start',
+        }}
+      >
+        {viewingSavedScan && (
+          <div
+            style={{
+              textAlign: 'left',
+              padding: '14px',
+              borderRadius: '10px',
+              backgroundColor: '#0f172a',
+              border: '1px solid #334155',
+              maxHeight: '460px',
+              overflowY: 'auto',
+            }}
+          >
+            <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#93c5fd', marginBottom: '8px' }}>
+              📄 Saved Contract Text
+            </div>
+            <pre
+              style={{
+                margin: 0,
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+                fontFamily: 'inherit',
+                fontSize: '12.5px',
+                lineHeight: '1.6',
+                color: '#cbd5e1',
+              }}
+            >
+              {contractText || viewingSavedScan.title || 'No contract text stored for this legacy saved item.'}
+            </pre>
+          </div>
+        )}
 
       <div style={{ textAlign: 'left', color: '#e2e8f0' }}>
         {(() => {
@@ -280,38 +379,57 @@ const ReportDisplay = ({
           );
         })()}
       </div>
+      </div>
 
-      <div style={{ marginTop: '25px', display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '10px', borderTop: '1px solid #334155', paddingTop: '15px' }}>
-        {authUser ? (
-          <button
-            type="button"
-            className="btn-download"
-            onClick={() => {
-              if (onSaveContract) onSaveContract();
-              setJustSaved(true);
-              setTimeout(() => setJustSaved(false), 2000);
-            }}
-            style={{ backgroundColor: justSaved ? '#10b981' : '#1e293b', border: '1px solid #475569' }}
-          >
-            {justSaved ? '✅ Saved' : '💾 Save Contract'}
-          </button>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-            <button
-              type="button"
-              className="btn-download"
-              onClick={() => {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                if (onOpenProfile) onOpenProfile();
-              }}
-              style={{ backgroundColor: '#1e293b', color: '#94a3b8', border: '1px solid #334155' }}
-            >
-              🔒 Save Contract (Sign in required)
-            </button>
-            <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-              Sign in via Profile to save locally
-            </span>
-          </div>
+      <div style={{ marginTop: '25px', display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', borderTop: '1px solid #334155', paddingTop: '15px' }}>
+        {!modelError && riskScore !== null && parseClauses(analysis).length > 0 && (
+          authUser ? (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+              <button
+                type="button"
+                className="btn-download"
+                disabled={isCurrentScanSaved || saveStatus === 'duplicate' || savedCount >= savedLimit}
+                onClick={() => onSaveContract && onSaveContract()}
+                style={{
+                  backgroundColor: isCurrentScanSaved || saveStatus === 'saved' || saveStatus === 'duplicate' ? '#10b981' : '#1e293b',
+                  border: '1px solid #475569',
+                  opacity: savedCount >= savedLimit && !isCurrentScanSaved ? 0.65 : 1,
+                  cursor: isCurrentScanSaved || savedCount >= savedLimit ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {isCurrentScanSaved || saveStatus === 'saved' || saveStatus === 'duplicate'
+                  ? '✅ Saved'
+                  : '💾 Save Contract'}
+              </button>
+              {!isCurrentScanSaved && (savedCount >= savedLimit || saveStatus === 'limit') && (
+                <span style={{ fontSize: '11px', color: '#fcd34d' }}>
+                  Saved limit reached ({savedLimit}/{savedLimit}) — delete one to save
+                </span>
+              )}
+              {saveStatus === 'quota' && (
+                <span style={{ fontSize: '11px', color: '#f87171' }}>
+                  Browser storage quota reached — delete an older contract to save
+                </span>
+              )}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+              <button
+                type="button"
+                className="btn-download"
+                onClick={() => {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  if (onOpenProfile) onOpenProfile();
+                }}
+                style={{ backgroundColor: '#1e293b', color: '#94a3b8', border: '1px solid #334155' }}
+              >
+                🔒 Save Contract (Sign in required)
+              </button>
+              <span style={{ fontSize: '11px', color: '#94a3b8' }}>
+                Sign in via Profile to save locally
+              </span>
+            </div>
+          )
         )}
         <button className="btn-download" onClick={handleCopy} style={{ backgroundColor: '#334155' }}>
           📋 COPY TEXT

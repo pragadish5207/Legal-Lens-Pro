@@ -15,7 +15,7 @@ function Terms() {
         <h1 style={{ ...styles.heading, color: '#f8fafc' }}>Terms of Service</h1>
         <p style={styles.tagline}>LAST UPDATED: January 1, 2027 | VERSION 4.0</p>
         <p style={styles.paragraph}>
-          <strong>Rate Limits, Google Sign-In &amp; Ephemeral Processing:</strong> Uploaded contracts are processed ephemerally in real time on our servers—no contract documents or PII are ever stored in a server database (DPDP Act 2023 aligned). Dual-window fair-use limits apply: <strong>Guest</strong> (2/hour &amp; 10/day), <strong>Signed-in Google User</strong> (10/hour &amp; 50/day), and <strong>Admin</strong> (Unlimited). The optional <strong>Save Contract</strong> feature for signed-in users stores analysis summaries solely in your browser (<code>localStorage</code>). Contact: <strong>pragadishwar5207@gmail.com</strong>.
+          <strong>Rate Limits, Google Sign-In &amp; Ephemeral Processing:</strong> Uploaded contracts are processed ephemerally in real time on our servers—no contract documents or PII are ever stored in a server database (DPDP Act 2023 aligned). Dual-window fair-use limits apply: <strong>Guest</strong> (2/hour &amp; 10/day), <strong>Signed-in Google User</strong> (10/hour &amp; 50/day), and <strong>Admin</strong> (Unlimited). The optional <strong>Save Contract</strong> feature for signed-in users stores up to <strong>15</strong> analysis summaries per account solely in your browser (<code>localStorage</code>). Contact: <strong>pragadishwar5207@gmail.com</strong>.
         </p>
         <p style={styles.paragraph}>
           By accessing or using <strong>Legal-Lens Pro</strong>, you signify your 

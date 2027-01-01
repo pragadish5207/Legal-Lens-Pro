@@ -49,9 +49,9 @@ const HowToUse = () => {
         <section style={styles.section}>
           <h2 style={styles.subheading}>05. Profile, Usage Limits &amp; Saved Contracts</h2>
           <ul style={styles.list}>
-            <li><strong>Sign in with Google:</strong> Click the top-right <strong>Profile</strong> button to sign in with your Google account.</li>
-            <li><strong>Fair-Use Limits:</strong> Guests receive <strong>2 scans/hour &amp; 10/day</strong>; signed-in users receive <strong>10 scans/hour &amp; 50/day</strong>.</li>
-            <li><strong>Save Contract:</strong> After scanning, signed-in users can click <strong>Save Contract</strong> to store analyses locally in <strong>Profile → Saved Contracts</strong> (stored only in your browser).</li>
+            <li><strong>Sign in &amp; Sign out:</strong> Click the top-right <strong>Profile</strong> button to sign in with Google or click <strong>Sign out</strong> to end your session.</li>
+            <li><strong>Fair-Use Limits:</strong> Guests receive <strong>2/hr &amp; 10/day</strong>; signed-in users receive <strong>10/hr &amp; 50/day</strong>; Admin accounts have <strong>Unlimited</strong> scans.</li>
+            <li><strong>Saved Contracts (X/15):</strong> After a valid scan, signed-in users can click <strong>Save Contract</strong> to store up to <strong>15</strong> analyses locally per account in browser <code>localStorage</code> and reopen them side by side with the contract text.</li>
           </ul>
         </section>
       </div>
