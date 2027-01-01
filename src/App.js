@@ -30,17 +30,25 @@ import { useContractScanner } from './hooks/useContractScanner';
 import ContractChat from './components/ContractChat';
 import LegalSidebarPanel from './components/LegalSidebarPanel';
 import PageTransition from './components/PageTransition';
-import GoogleAuthBar from './components/GoogleAuthBar';
+import ProfileMenu from './components/ProfileMenu';
 import { LEGAL_TIPS, CASE_STUDIES } from './data/legalResources';
 import { parseClauses } from './utils/clauseParser';
 import { exportReportToPdf } from './utils/pdfExport';
 
 function App() {
   // --- 1. UI & PREFERENCE STATES ---
-  const [cyberMode, setCyberMode] = useState(false);
+  const cyberMode = true;
   const [indianLawMode, setIndianLawMode] = useState(false);
   const [hasAgreed, setHasAgreed] = useState(false);
   const [language, setLanguage] = useState("English");
+  const [savedContracts, setSavedContracts] = useState(() => {
+    try {
+      const saved = localStorage.getItem('llp_saved_contracts');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [authUser, setAuthUser] = useState(() => {
     try {
       const saved = sessionStorage.getItem('llp_auth_user');
@@ -157,21 +165,26 @@ function App() {
                 <meta name="description" content="Free AI Legal Assistant in India. Scan contracts for risks, decode legal jargon, and find 750+ District Legal Services Authorities (DLSA) instantly." />
               </Helmet>
               
-              {/* --- CYBER-TOGGLE --- */}
-              <button 
-                onClick={() => setCyberMode(!cyberMode)}
-                style={{
-                  position: "fixed", top: "20px", right: "20px",
-                  backgroundColor: cyberMode ? themes.cyber.accent : "#333",
-                  color: "#fff", borderRadius: "5px",
-                  padding: "10px 15px", cursor: "pointer", zIndex: 1000,
-                  boxShadow: cyberMode ? themes.cyber.glow : "none",
-                  fontWeight: "bold", transition: "0.3s",
-                  border: cyberMode ? `1px solid ${themes.cyber.secondary}` : "none"
+              {/* --- TOP-RIGHT PROFILE MENU --- */}
+              <ProfileMenu
+                authUser={authUser}
+                onSignIn={handleSignIn}
+                onSignOut={handleSignOut}
+                rateLimit={rateLimit}
+                savedContracts={savedContracts}
+                onViewContract={(item) => {
+                  setManualText(item.text || '');
                 }}
-              >
-                {cyberMode ? "🚀 PRO MODE" : "🌃 CYBER MODE"}
-              </button>
+                onDeleteContract={(id) => {
+                  setSavedContracts((prev) => {
+                    const next = prev.filter((c) => c.id !== id);
+                    try {
+                      localStorage.setItem('llp_saved_contracts', JSON.stringify(next));
+                    } catch {}
+                    return next;
+                  });
+                }}
+              />
 
               {/* --- GATEKEEPER MODAL --- */}
               {!hasAgreed && <GatekeeperModal onAgree={() => setHasAgreed(true)} />}
@@ -186,17 +199,9 @@ function App() {
                 </span>
               </h1>
 
-                <p style={{ color: cyberMode ? themes.cyber.accent : '#007bff', fontSize: '1rem', marginTop: '5px',marginBottom: '16px', textAlign: 'center', opacity: 0.9 }}>
+                <p style={{ color: cyberMode ? themes.cyber.accent : '#007bff', fontSize: '1rem', marginTop: '5px',marginBottom: '24px', textAlign: 'center', opacity: 0.9 }}>
   India's Advanced AI Contract Analyzer | Spot Red Flags Instantly | 50+ Languages & 750+ DLSA Integration
 </p>
-
-              <GoogleAuthBar
-                authUser={authUser}
-                onSignIn={handleSignIn}
-                onSignOut={handleSignOut}
-                rateLimit={rateLimit}
-                cyberMode={cyberMode}
-              />
 
               <div className="legal-lens-layout">
   {/* A. LEFT SIDEBAR: LEGAL TIPS */}
