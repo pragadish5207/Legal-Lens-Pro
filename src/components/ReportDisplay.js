@@ -5,8 +5,9 @@ import MissingClauseChecklist from './MissingClauseChecklist';
 import { parseClauses } from '../utils/clauseParser';
 import { themes } from '../constants';
 
-const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload }) => {
+const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, resultsRef, handleCopy, handleDownload, authUser, onSaveContract, onOpenProfile }) => {
   const [showSummary, setShowSummary] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
 
   // 1. --- LOADING GUARD ---
   // This prevents the "Safe" message from showing while the AI is still thinking
@@ -221,8 +222,31 @@ const ReportDisplay = ({ analysis, riskScore, modelError, loading, cyberMode, re
         })()}
       </div>
       
-      <div style={{marginTop: "25px", textAlign: "right", borderTop: "1px solid #444", paddingTop: "15px"}}>
-        <button className="btn-download" onClick={handleCopy} style={{marginRight: "10px", backgroundColor: "#333"}}>
+      <div style={{marginTop: "25px", display: "flex", justifyContent: "flex-end", flexWrap: "wrap", gap: "10px", borderTop: "1px solid #444", paddingTop: "15px"}}>
+        {authUser ? (
+          <button
+            type="button"
+            className="btn-download"
+            onClick={() => {
+              if (onSaveContract) onSaveContract();
+              setJustSaved(true);
+              setTimeout(() => setJustSaved(false), 2000);
+            }}
+            style={{ backgroundColor: justSaved ? "#10b981" : "#1e293b", border: "1px solid #475569" }}
+          >
+            {justSaved ? "✅ Saved" : "💾 Save Contract"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn-download"
+            onClick={() => onOpenProfile && onOpenProfile()}
+            style={{ backgroundColor: "#1e293b", color: "#94a3b8", border: "1px solid #334155" }}
+          >
+            🔒 Save Contract (Sign in required)
+          </button>
+        )}
+        <button className="btn-download" onClick={handleCopy} style={{backgroundColor: "#333"}}>
           📋 COPY TEXT
         </button>
         <button className="btn-download" onClick={handleDownload}>

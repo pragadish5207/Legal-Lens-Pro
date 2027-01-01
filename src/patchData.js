@@ -15,15 +15,16 @@ export const PATCH_UPDATES = [
   },
   {
     version: "v4.0",
-    date: "December 2026",
+    date: "January 2027",
     status: "LATEST",
-    title: "Summary Toggle, Redline Diff & Strict Contract Chat",
-    description: "Executive report summaries, side-by-side clause comparator, missing-clause checklist, and strict Gemini-grounded Q&A.",
+    title: "Calm Slate UI, Profile Menu & Dual-Window Limits",
+    description: "Single low-glare dark slate interface, Google OAuth Profile menu, dual-window Redis rate limiting, and local Saved Contracts.",
     features: [
-      "Report Summary Toggle & Inconclusive Guard: Switch between a concise executive summary and the full diagnostic report with clear inconclusive notices.",
-      "Clause Risk Comparator & Missing-Clause Checklist: Side-by-side redline diff and Indian agreement safeguard checks.",
-      "Strict Document-Only Contract Chat: Gemini-grounded Q&A with off-topic refusal, Clear Chat, and real error states.",
-      "Pure Gemini Architecture & Build Cleanup: Removed third-party Sarvam routing and resolved all ESLint warnings."
+      "Single Calm Dark Slate UI: Removed dual Pro/Cyber mode toggle for a consistent, low-glare reading experience.",
+      "Top-Right Profile Menu & Google OAuth: One-click Google Sign-In with live quota badges.",
+      "Dual-Window Rate Limiting: Server-enforced Upstash Redis limits (Guest: 2/hr & 10/day; Signed-in: 10/hr & 50/day).",
+      "Local Saved Contracts: Signed-in users can save, view, and delete contract analyses in browser localStorage.",
+      "Updated Terms & How to Use: Documented January 2027 limits, ephemeral processing, and Profile workflow."
     ]
   },
   {

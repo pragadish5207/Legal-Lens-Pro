@@ -41,6 +41,7 @@ function App() {
   const [indianLawMode, setIndianLawMode] = useState(false);
   const [hasAgreed, setHasAgreed] = useState(false);
   const [language, setLanguage] = useState("English");
+  const [profileOpen, setProfileOpen] = useState(false);
   const [savedContracts, setSavedContracts] = useState(() => {
     try {
       const saved = localStorage.getItem('llp_saved_contracts');
@@ -172,6 +173,8 @@ function App() {
                 onSignOut={handleSignOut}
                 rateLimit={rateLimit}
                 savedContracts={savedContracts}
+                isOpen={profileOpen}
+                onToggle={setProfileOpen}
                 onViewContract={(item) => {
                   setManualText(item.text || '');
                 }}
@@ -310,6 +313,25 @@ function App() {
       resultsRef={resultsRef}
       handleCopy={handleCopy}
       handleDownload={handleDownload}
+      authUser={authUser}
+      onOpenProfile={() => setProfileOpen(true)}
+      onSaveContract={() => {
+        const snippet = (manualText || analysis || 'Scanned Contract').trim().slice(0, 42);
+        const entry = {
+          id: Date.now(),
+          title: snippet || 'Scanned Contract',
+          date: new Date().toLocaleDateString(),
+          riskScore,
+          text: manualText || analysis,
+        };
+        setSavedContracts((prev) => {
+          const next = [entry, ...prev].slice(0, 15);
+          try {
+            localStorage.setItem('llp_saved_contracts', JSON.stringify(next));
+          } catch {}
+          return next;
+        });
+      }}
     />
 
 <WhyChooseUs cyberMode={cyberMode} themes={themes} />

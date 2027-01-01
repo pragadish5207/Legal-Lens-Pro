@@ -45,6 +45,15 @@ const HowToUse = () => {
             Use <strong>Compare Redline</strong> on flagged clause cards to view side-by-side safer alternatives, check the <strong>Indian Agreement Safeguard Checklist</strong> for missing protections, ask follow-up questions in the floating <strong>Contract Chat</strong>, and export a branded PDF brief via <strong>Save PDF Report</strong>.
           </p>
         </section>
+
+        <section style={styles.section}>
+          <h2 style={styles.subheading}>05. Profile, Usage Limits &amp; Saved Contracts</h2>
+          <ul style={styles.list}>
+            <li><strong>Sign in with Google:</strong> Click the top-right <strong>Profile</strong> button to sign in with your Google account.</li>
+            <li><strong>Fair-Use Limits:</strong> Guests receive <strong>2 scans/hour &amp; 10/day</strong>; signed-in users receive <strong>10 scans/hour &amp; 50/day</strong>.</li>
+            <li><strong>Save Contract:</strong> After scanning, signed-in users can click <strong>Save Contract</strong> to store analyses locally in <strong>Profile → Saved Contracts</strong> (stored only in your browser).</li>
+          </ul>
+        </section>
       </div>
     </div>
   );

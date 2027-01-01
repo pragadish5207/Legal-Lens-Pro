@@ -25,8 +25,16 @@ const ProfileMenu = ({
   savedContracts = [],
   onViewContract,
   onDeleteContract,
+  isOpen: controlledOpen,
+  onToggle,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setIsOpen = (val) => {
+    const next = typeof val === 'function' ? val(isOpen) : val;
+    if (onToggle) onToggle(next);
+    else setInternalOpen(next);
+  };
   const [gsiReady, setGsiReady] = useState(false);
   const [clientId, setClientId] = useState(
     () =>
