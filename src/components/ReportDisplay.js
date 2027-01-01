@@ -32,26 +32,47 @@ const ReportDisplay = ({
 
   if (!analysis) return null;
 
+  const stripTrailingSections = (text) => {
+    if (!text) return '';
+    return text
+      .split(/\s*(?:(?:#{1,6}\s*)?\b[3-7]\.\s*(?:KEY RISKS|POTENTIAL MISSING|OVERALL ASSESSMENT|USER ACTION|CONFIDENCE LEVEL)|CONFIDENCE LEVEL\s*:)/i)[0]
+      .trim();
+  };
+
+  const limitSentences = (text, maxSentences = 2) => {
+    if (!text) return '';
+    const cleaned = stripTrailingSections(text).replace(/\s+/g, ' ').trim();
+    const parts = cleaned.match(/[^.!?]+[.!?]*/g) || [cleaned];
+    return parts.slice(0, maxSentences).join(' ').trim();
+  };
+
   const extractSection = (text, regex, fallback = '') => {
     const match = text.match(regex);
     if (!match || !match[1]) return fallback;
-    return match[1]
+    const raw = match[1]
       .split('\n')
       .map((l) => l.replace(/^[-*#\s]+/, '').replace(/\*\*/g, '').trim())
       .filter(Boolean)
       .join(' ');
+    return stripTrailingSections(raw) || fallback;
   };
 
   const renderTopExecutiveBlock = (clauses) => {
-    const warning = extractSection(
-      analysis,
-      /2\.\s*ONE-LINE WARNING[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?3\.|$)/i,
-      clauses[0]?.explanation || 'Review flagged clauses carefully before signing.'
+    const warning = limitSentences(
+      extractSection(
+        analysis,
+        /2\.\s*ONE-LINE WARNING[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?3\.|$)/i,
+        clauses[0]?.explanation || 'Review flagged clauses carefully before signing.'
+      ),
+      1
     );
-    const summary = extractSection(
-      analysis,
-      /1\.\s*SUMMARY[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?2\.|$)/i,
-      'Automated educational risk scan complete.'
+    const summary = limitSentences(
+      extractSection(
+        analysis,
+        /1\.\s*SUMMARY[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?2\.|$)/i,
+        'Automated educational risk scan complete.'
+      ),
+      2
     );
 
     return (
@@ -80,20 +101,26 @@ const ReportDisplay = ({
     if (riskScore > 7) riskLabel = 'DANGER';
     else if (riskScore > 3) riskLabel = 'MODERATE';
 
-    const oneLineWarning = extractSection(
-      analysis,
-      /2\.\s*ONE-LINE WARNING[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?3\.|$)/i,
-      clauses[0]?.explanation || 'Review flagged clauses carefully before signing.'
+    const oneLineWarning = limitSentences(
+      extractSection(
+        analysis,
+        /2\.\s*ONE-LINE WARNING[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?3\.|$)/i,
+        clauses[0]?.explanation || 'Review flagged clauses carefully before signing.'
+      ),
+      1
     );
 
     const topIssues = [...clauses]
       .sort((a, b) => (a.severity === 'high' ? -1 : b.severity === 'high' ? 1 : 0))
       .slice(0, 3);
 
-    const nextStep = extractSection(
-      analysis,
-      /6\.\s*USER ACTION SUGGESTION[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?7\.|$)/i,
-      'Negotiate or remove high-risk clauses before signing.'
+    const nextStep = limitSentences(
+      extractSection(
+        analysis,
+        /6\.\s*USER ACTION SUGGESTION[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?7\.|$)/i,
+        'Negotiate or remove high-risk clauses before signing.'
+      ),
+      2
     );
 
     return (
@@ -132,7 +159,7 @@ const ReportDisplay = ({
 
   const missingSafeguards = extractSection(
     analysis,
-    /4\.\s*POTENTIAL MISSING SAFEGUARDS[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?5\.|$)/i
+    /4\.\s*POTENTIAL MISSING SAFEGUARDS[^\n]*\n+([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?[5-7]\.|$)/i
   );
   const negotiationPoints = extractSection(
     analysis,

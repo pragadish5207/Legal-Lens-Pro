@@ -34,6 +34,7 @@ const CHECKLIST_ITEMS = [
     label: 'DPDP Act 2023 Data Retention',
     positiveRegex: /dpdp|data\s+deletion|retention\s+timeline|purpose\s+limit/i,
     contradictRegex: /perpetual\s+data\s+rights|retain\s+data\s+indefinitely/i,
+    waiverRegex: /waiv\w*\s+(?:all\s+|any\s+)?(?:data[- ]protection|dpdp|privacy)|(?:data[- ]protection|dpdp|privacy)\s+waiv\w*|no\s+data\s+protection|without\s+consent\s+for\s+data/i,
     note: 'Protects personal data under India’s Digital Personal Data Protection Act.',
   },
 ];
@@ -51,12 +52,16 @@ const MissingClauseChecklist = ({ analysis }) => {
       }}
     >
       {CHECKLIST_ITEMS.map((item) => {
-        const isContradicted = item.contradictRegex.test(analysis);
-        const isMentioned = !isContradicted && item.positiveRegex.test(analysis);
+        const isWaived = item.waiverRegex ? item.waiverRegex.test(analysis) : false;
+        const isContradicted = !isWaived && item.contradictRegex.test(analysis);
+        const isMentioned = !isWaived && !isContradicted && item.positiveRegex.test(analysis);
 
         let statusLabel = '⚠️ Missing';
         let statusColor = '#f59e0b';
-        if (isContradicted) {
+        if (isWaived) {
+          statusLabel = '⚠️ Missing / Waived';
+          statusColor = '#f59e0b';
+        } else if (isContradicted) {
           statusLabel = '❌ Contradicted';
           statusColor = '#ef4444';
         } else if (isMentioned) {
