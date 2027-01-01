@@ -13,7 +13,10 @@ function Terms() {
       {/* --- HEADER --- */}
       <section style={styles.section}>
         <h1 className="gradient-text" style={styles.heading}>Terms of Service</h1>
-        <p style={styles.tagline}>LAST UPDATED: December 2026 | VERSION 4.0</p>
+        <p style={styles.tagline}>LAST UPDATED: January 1, 2027 | VERSION 4.0</p>
+        <p style={styles.paragraph}>
+          <strong>Rate Limits &amp; Ephemeral Processing:</strong> Uploaded contracts are processed ephemerally in real time and are never stored in a database (DPDP Act 2023 aligned). Fair-use scan limits apply: <strong>Guest</strong> (2/hour &amp; 10/day), <strong>Signed-in Google User</strong> (10/hour &amp; 50/day), and <strong>Admin</strong> (Unlimited). Contact: <strong>pragadishwar5207@gmail.com</strong>.
+        </p>
         <p style={styles.paragraph}>
           By accessing or using <strong>Legal-Lens Pro</strong>, you signify your 
           agreement to be bound by these Terms. This platform is a specialized 

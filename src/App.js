@@ -30,6 +30,7 @@ import { useContractScanner } from './hooks/useContractScanner';
 import ContractChat from './components/ContractChat';
 import LegalSidebarPanel from './components/LegalSidebarPanel';
 import PageTransition from './components/PageTransition';
+import GoogleAuthBar from './components/GoogleAuthBar';
 import { LEGAL_TIPS, CASE_STUDIES } from './data/legalResources';
 import { parseClauses } from './utils/clauseParser';
 import { exportReportToPdf } from './utils/pdfExport';
@@ -40,6 +41,31 @@ function App() {
   const [indianLawMode, setIndianLawMode] = useState(false);
   const [hasAgreed, setHasAgreed] = useState(false);
   const [language, setLanguage] = useState("English");
+  const [authUser, setAuthUser] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('llp_auth_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [rateLimit, setRateLimit] = useState(null);
+
+  const handleSignIn = (user) => {
+    setAuthUser(user);
+    setRateLimit(null);
+    try {
+      sessionStorage.setItem('llp_auth_user', JSON.stringify(user));
+    } catch {}
+  };
+
+  const handleSignOut = () => {
+    setAuthUser(null);
+    setRateLimit(null);
+    try {
+      sessionStorage.removeItem('llp_auth_user');
+    } catch {}
+  };
 
   // --- 2. THE BRAINS (Hooks) ---
   
@@ -47,7 +73,7 @@ function App() {
     manualText, setManualText, handleFileChange, previews,
     analysis, riskScore, loading, loadingMessage, apiStatus, modelError,
     resultsRef, analyzeContract, handleClear
-  } = useContractScanner(language, indianLawMode);
+  } = useContractScanner(language, indianLawMode, authUser, setRateLimit);
 
   // Filter languages for the dropdown list
   const filteredLanguages = LANGUAGES.filter(lang => 
@@ -160,9 +186,17 @@ function App() {
                 </span>
               </h1>
 
-                <p style={{ color: cyberMode ? themes.cyber.accent : '#007bff', fontSize: '1rem', marginTop: '5px',marginBottom: '30px', textAlign: 'center', opacity: 0.9 }}>
+                <p style={{ color: cyberMode ? themes.cyber.accent : '#007bff', fontSize: '1rem', marginTop: '5px',marginBottom: '16px', textAlign: 'center', opacity: 0.9 }}>
   India's Advanced AI Contract Analyzer | Spot Red Flags Instantly | 50+ Languages & 750+ DLSA Integration
 </p>
+
+              <GoogleAuthBar
+                authUser={authUser}
+                onSignIn={handleSignIn}
+                onSignOut={handleSignOut}
+                rateLimit={rateLimit}
+                cyberMode={cyberMode}
+              />
 
               <div className="legal-lens-layout">
   {/* A. LEFT SIDEBAR: LEGAL TIPS */}

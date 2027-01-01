@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { LOADING_MESSAGES } from '../constants';
 
-export const useContractScanner = (language, indianLawMode) => {
+export const useContractScanner = (language, indianLawMode, authUser = null, onRateLimitUpdate = null) => {
   // --- 1. STATE MANAGEMENT ---
   const [manualText, setManualText] = useState("");
   const [files, setFiles] = useState([]);
@@ -182,9 +182,14 @@ Language: ${language}
 ${manualText}
 --- END CONTENT TO ANALYZE ---`;
 
+      const headers = { 'Content-Type': 'application/json' };
+      if (authUser?.idToken) {
+        headers.Authorization = `Bearer ${authUser.idToken}`;
+      }
+
       const response = await fetch('/api/analyze', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           contents: [{ 
             parts: [
@@ -197,10 +202,24 @@ ${manualText}
 
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
+        if (errData.rateLimit && onRateLimitUpdate) {
+          onRateLimitUpdate(errData.rateLimit);
+        }
+        if (response.status === 429) {
+          const mins = errData.retryAfter ? Math.ceil(errData.retryAfter / 60) : null;
+          const waitText = mins ? ` Try again in ~${mins} min.` : '';
+          throw new Error(`${errData.error || 'Rate limit exceeded.'}${waitText}`);
+        }
+        if (response.status === 503 || errData.retryable) {
+          throw new Error(errData.error || 'Gemini AI is temporarily overloaded (503). Please retry in a few seconds.');
+        }
         throw new Error(errData.error || errData.details || "Server responded with an error.");
       }
 
       const data = await response.json();
+      if (data.rateLimit && onRateLimitUpdate) {
+        onRateLimitUpdate(data.rateLimit);
+      }
       if (data.error) {
         throw new Error(data.error.message || "API returned an error.");
       }
