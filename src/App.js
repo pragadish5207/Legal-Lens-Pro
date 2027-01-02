@@ -492,6 +492,35 @@ function App() {
           <p style={{ fontSize: "20px", fontWeight: "bold" }}>
             © 2026 <span className="gradient-text">Pragadishwar</span> — Built with Google Gemini API
           </p>
+          <p style={{ fontSize: "13px", color: "#94a3b8", marginTop: "8px", display: "flex", justifyContent: "center", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+            <span style={{ color: "#64748b" }}>More Projects:</span>
+            <a
+              href="https://study-lens-pro.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#93c5fd", textDecoration: "none" }}
+            >
+              Study-Lens Pro
+            </a>
+            <span style={{ color: "#475569" }}>•</span>
+            <a
+              href="https://pragadish5207.github.io/zero-to-seo/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#93c5fd", textDecoration: "none" }}
+            >
+              Zero to SEO
+            </a>
+            <span style={{ color: "#475569" }}>•</span>
+            <a
+              href="https://github.com/pragadish5207"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#93c5fd", textDecoration: "none" }}
+            >
+              GitHub
+            </a>
+          </p>
           <p style={{ fontSize: "12px", color: "#555", marginTop: "10px" }}>
             AI Classroom Foundation Graduate | Generative AI Mastermind
           </p>
